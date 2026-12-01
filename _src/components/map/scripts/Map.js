@@ -123,6 +123,12 @@ class Map {
         // ISO country code of the last search, used to decide whether an appointed
         // market distributor owns that country. Empty until the visitor searches.
         this.searchedCountryCode = '';
+        // UK postcode area of the last search ("SP" for SP5 1BZ), used to put the installer
+        // who owns that area first. Empty until the visitor searches.
+        this.searchedPostcodeArea = '';
+        // Set when the top slot went to that owner, which also switches off the
+        // nearest-Advanced promotion for the search.
+        this.pinnedByPostcodeArea = false;
         this.roadDistanceRequestId = 0;
         this.ROAD_DISTANCE_LIMIT = 25; // Routes API matrix cap per request.
         // Overall ceiling on destinations we price per search, batched in
@@ -218,9 +224,10 @@ class Map {
                 this.lmap.locate();
             });
 
-            this.lmap.addEventListener('locationfound', ({latlng}) => {
+            this.lmap.addEventListener('locationfound', async ({latlng}) => {
                 this.LMAP_DISTANCE_CENTER = latlng;
                 this.hasUserSearchLocation = true;
+                await this.updateSearchedPostcodeArea();
                 this.filterByDistanceAndPostType();
                 this.pushFinderSearch('geolocate');
             });
@@ -412,6 +419,7 @@ class Map {
         this.LMAP_INITIAL_CENTER = [lat, lng];
         this.searchedCountryCode = this.countryCodeFromGeocode(response);
         this.hasUserSearchLocation = true;
+        await this.updateSearchedPostcodeArea(response);
         this.filterListingsByDistance();
     }
 
@@ -785,6 +793,7 @@ let markerHtml = `
             this.LMAP_DISTANCE_CENTER = new L.LatLng(lat, lng);
             this.searchedCountryCode = this.countryCodeFromGeocode(response);
             this.hasUserSearchLocation = true;
+            await this.updateSearchedPostcodeArea(response);
             this.filterListingsByDistance();
             this.pushFinderSearch('typed');
         });
@@ -1397,6 +1406,85 @@ let markerHtml = `
         this.searchedCountryName = country?.long_name || '';
 
         return country?.short_name ? country.short_name.toUpperCase() : '';
+    }
+
+    /**
+     * Records the UK postcode area of the location just searched ("SP" for SP5 1BZ).
+     *
+     * Advanced installers each own a set of postcode areas (the "Postcode areas" field)
+     * and are listed first for a search inside them. A postcode search carries its
+     * postcode in the geocode; a town name or a "Search near me" point does not, so that
+     * point is looked up to its nearest postcode with one reverse geocode. Skipped on any
+     * finder with no postcode areas, so the distributor finders never make the call.
+     */
+    async updateSearchedPostcodeArea(response = null) {
+        this.searchedPostcodeArea = '';
+
+        if (!this.el.querySelector('[data-map-item-postcode-areas]')) {
+            return;
+        }
+
+        let area = this.postcodeAreaFromGeocode(response);
+
+        if (area === null && this.LMAP_DISTANCE_CENTER) {
+            area = this.postcodeAreaFromGeocode(await this.reverseGeocodePostcode(this.LMAP_DISTANCE_CENTER));
+        }
+
+        this.searchedPostcodeArea = area || '';
+    }
+
+    /**
+     * "SP" from a geocode result's UK postcode. '' when the result is outside the UK, so a
+     * Canadian "M5V" never reads as Manchester; null when it simply has no postcode.
+     */
+    postcodeAreaFromGeocode(response) {
+        const components = response?.results?.[0]?.address_components || [];
+        const hasType = (component, type) => (component.types || []).includes(type);
+        const country = components.find((component) => hasType(component, 'country'));
+
+        if (country && country.short_name.toUpperCase() !== 'GB') {
+            return '';
+        }
+
+        const postcode = components.find((component) => hasType(component, 'postal_code') || hasType(component, 'postal_code_prefix'));
+
+        if (!postcode) {
+            return null;
+        }
+
+        const match = postcode.long_name.toUpperCase().match(/^([A-Z]{1,2})[0-9]/);
+
+        return match ? match[1] : '';
+    }
+
+    /**
+     * The nearest postcode to a point, from the same Google Geocoding API the search uses.
+     */
+    reverseGeocodePostcode(latLng) {
+        if (!this.googleApiKey) {
+            return Promise.resolve(null);
+        }
+
+        return fetch(`https://maps.googleapis.com/maps/api/geocode/json?latlng=${latLng.lat},${latLng.lng}&result_type=postal_code&key=${this.googleApiKey}`)
+            .then((r) => (r.ok ? r.json() : null))
+            .catch(() => null);
+    }
+
+    /**
+     * Slug of the installer who owns the searched postcode area, or null.
+     *
+     * Each area belongs to one installer (Aaron checked there is no crossover); if two
+     * ever claimed one, the first in the list would win.
+     */
+    findPostcodeAreaOwnerSlug() {
+        if (!this.searchedPostcodeArea) {
+            return null;
+        }
+
+        const owner = [...this.el.querySelectorAll('[data-map-item-postcode-areas]')]
+            .find((el) => el.getAttribute('data-map-item-postcode-areas').split(' ').includes(this.searchedPostcodeArea));
+
+        return owner ? owner.getAttribute('data-map-item-slug') : null;
     }
 
     /**
@@ -2057,8 +2145,21 @@ let markerHtml = `
      * can trigger a pin: the untouched locale view is never reordered.
      */
     resolvePinnedListingSlug() {
+        this.pinnedByPostcodeArea = false;
+
         if (!this.hasUserSearchLocation || !this.LMAP_DISTANCE_CENTER) {
             return null;
+        }
+
+        // An Advanced installer's own postcode area comes first: it is part of what being
+        // Advanced gives them, so it supersedes the one-off pins and the nearest-Advanced
+        // promotion below.
+        const ownerSlug = this.findPostcodeAreaOwnerSlug();
+
+        if (ownerSlug) {
+            this.pinnedByPostcodeArea = true;
+
+            return ownerSlug;
         }
 
         const pin = this.LISTING_PINS.find(({lat, lng, radiusInMiles}) => {
@@ -2107,6 +2208,12 @@ let markerHtml = `
      * ten of them ordered by distance is just a different list.
      */
     findNearestPrioritised(markers) {
+        // Inside an area an Advanced installer owns, no other Advanced installer is pushed
+        // up beside them. Unowned areas keep the nearest-Advanced promotion.
+        if (this.pinnedByPostcodeArea) {
+            return null;
+        }
+
         let best = null;
         let bestDistance = Infinity;
 
