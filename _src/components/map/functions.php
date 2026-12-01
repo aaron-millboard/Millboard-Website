@@ -32,6 +32,29 @@ function parse_market_territory($raw): array
 }
 
 /**
+ * Parses an installer's "Postcode areas" field into UK postcode areas, e.g. "PO, SO, SP".
+ *
+ * Same hand-typed shape as the market territory above, so anything that is not a letter
+ * separates ("N/NW/W" works). An area is one or two letters (S, SP), so anything longer,
+ * such as an outward code typed in full, is discarded rather than never matching.
+ *
+ * @return array<int, string> Uppercase areas, de-duplicated.
+ */
+function parse_postcode_areas($raw): array
+{
+    if (!is_string($raw) || trim($raw) === '') {
+        return [];
+    }
+
+    $areas = array_filter(
+        array_map('strtoupper', preg_split('~[^A-Za-z]+~', $raw)),
+        static fn(string $area): bool => in_array(strlen($area), [1, 2], true)
+    );
+
+    return array_values(array_unique($areas));
+}
+
+/**
  * Country names for display, e.g. ["BE","NL","LU"] to "Belgium, Netherlands, Luxembourg".
  *
  * Falls back to the code itself where the name cannot be resolved, so a typo shows as the
@@ -536,6 +559,10 @@ function query_item_data($args, ?array $rewrite = null): array|null
 
         $specialisms = $post_type === 'installer' ? get_installer_specialisms($wp_post) : [];
 
+        // The UK postcode areas an (Advanced) installer is listed first for. Keyed on
+        // this field rather than the Advanced flag, so whoever holds areas gets the slot.
+        $postcode_areas = $post_type === 'installer' ? parse_postcode_areas(\get_field('postcode_areas', $wp_post_id)) : [];
+
         $items[] = [
             'id' => $wp_post_id,
             'title' => $wp_post->post_title,
@@ -576,6 +603,8 @@ function query_item_data($args, ?array $rewrite = null): array|null
                 'data-map-item-has-display' => $has_display ? '1' : null,
                 // Read by the installer type tiles on the installer map.
                 'data-map-item-specialisms' => $specialisms ? implode(' ', $specialisms) : null,
+                // Read by findPostcodeAreaOwnerSlug() in Map.js.
+                'data-map-item-postcode-areas' => $postcode_areas ? implode(' ', $postcode_areas) : null,
             ],
         ];
     }

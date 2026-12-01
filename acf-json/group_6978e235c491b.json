@@ -43,6 +43,27 @@
             "ui_off_text": ""
         },
         {
+            "key": "field_d4e17a0c5b2f8",
+            "label": "Postcode areas",
+            "name": "postcode_areas",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "UK postcode areas this installer is listed first for in the installer finder, separated by commas, e.g. PO, SO, SP. A search in one of these areas puts this installer at the top. Give each area to one installer only. Leave empty for none.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "maxlength": "",
+            "allow_in_bindings": 0,
+            "placeholder": "PO, SO, SP",
+            "prepend": "",
+            "append": ""
+        },
+        {
             "key": "field_6978e235c8c7a",
             "label": "Address",
             "name": "address",
@@ -139,5 +160,5 @@
     "show_in_rest": 1,
     "display_title": "",
     "granola_save_location": 0,
-    "modified": 1795512650
+    "modified": 1796117715
 }
