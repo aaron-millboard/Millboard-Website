@@ -41,6 +41,9 @@ $mb_email     = $order->get_billing_email();
  * checkout and gets no rows at all. The Lookbook tickbox is the exception: an
  * unticked box saves nothing but is still an answer, so it reads "No" once the
  * others are there.
+ *
+ * Additional comments is the optional free-text box: added last, and only when
+ * something was typed.
  */
 $mb_answers = array();
 
@@ -70,6 +73,12 @@ if ( 'en-au' === \Theme\WooCommerce\RegionalPricing::current_locale() ) {
 		}
 
 		$mb_answers[ __( 'Would you like a Millboard Lookbook?', 'granola' ) ] = $mb_lookbook;
+	}
+
+	$mb_comments = trim( (string) $order->get_meta( 'additional-comments' ) );
+
+	if ( '' !== $mb_comments ) {
+		$mb_answers[ __( 'Additional comments', 'granola' ) ] = $mb_comments;
 	}
 }
 
@@ -127,7 +136,7 @@ if ( 'en-au' === \Theme\WooCommerce\RegionalPricing::current_locale() ) {
 	<?php foreach ( $mb_answers as $mb_label => $mb_answer ) : ?>
 		<tr>
 			<th scope="row" style="width: 200px;"><?php echo esc_html( $mb_label ); ?></th>
-			<td><?php echo esc_html( $mb_answer ); ?></td>
+			<td><?php echo nl2br( esc_html( $mb_answer ) ); ?></td>
 		</tr>
 	<?php endforeach; ?>
 </table>
