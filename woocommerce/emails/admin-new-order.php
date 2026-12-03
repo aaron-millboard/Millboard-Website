@@ -13,6 +13,12 @@
  * a customer's behalf. It is the one piece of context ops cannot get from the
  * addresses.
  *
+ * en-au orders also carry the five questions the Australian checkout asks (who
+ * they are, when they start, how big, how they heard of us, Lookbook). Checkout
+ * Field Editor shows those on the order screen only, so they never reached the
+ * people working from this email. They sit in a block of their own under Email
+ * and Phone, so the summary above is exactly as it was.
+ *
  * @package Millboard
  */
 
@@ -25,6 +31,47 @@ $mb_placed_by = (string) $order->get_meta( '_millboard_sample_placed_by' );
 $mb_on_behalf = (string) $order->get_meta( '_millboard_sample_on_behalf_of' );
 $mb_phone     = $order->get_billing_phone();
 $mb_email     = $order->get_billing_email();
+
+/*
+ * en-au only: what the customer answered at checkout.
+ *
+ * Read straight from order meta rather than through the checkout's field
+ * definitions, so nothing here can get in the way of the email being sent. The
+ * four selects are required, so an order without them did not come through the
+ * checkout and gets no rows at all. The Lookbook tickbox is the exception: an
+ * unticked box saves nothing but is still an answer, so it reads "No" once the
+ * others are there.
+ */
+$mb_answers = array();
+
+if ( 'en-au' === \Theme\WooCommerce\RegionalPricing::current_locale() ) {
+	$mb_questions = array(
+		'who-am-i'                  => __( 'Who am I?', 'granola' ),
+		'project-start-time'        => __( 'Project start time', 'granola' ),
+		'project-size'              => __( 'Project size', 'granola' ),
+		'how-did-you-hear-about-us' => __( 'How did you hear about us?', 'granola' ),
+	);
+
+	foreach ( $mb_questions as $mb_key => $mb_label ) {
+		$mb_value = trim( (string) $order->get_meta( $mb_key ) );
+
+		if ( '' !== $mb_value ) {
+			$mb_answers[ $mb_label ] = $mb_value;
+		}
+	}
+
+	if ( $mb_answers ) {
+		$mb_lookbook = trim( (string) $order->get_meta( 'would-you-like-a-lookbook' ) );
+
+		if ( '1' === $mb_lookbook ) {
+			$mb_lookbook = __( 'Yes', 'granola' );
+		} elseif ( '' === $mb_lookbook || '0' === $mb_lookbook ) {
+			$mb_lookbook = __( 'No', 'granola' );
+		}
+
+		$mb_answers[ __( 'Would you like a Millboard Lookbook?', 'granola' ) ] = $mb_lookbook;
+	}
+}
 
 ?>
 <h1><?php echo esc_html( $email_heading ); ?></h1>
@@ -75,6 +122,16 @@ $mb_email     = $order->get_billing_email();
 		</tr>
 	<?php endif; ?>
 </table>
+<?php if ( $mb_answers ) : ?>
+<table class="mb-detail" role="presentation" cellspacing="0" cellpadding="0" border="0">
+	<?php foreach ( $mb_answers as $mb_label => $mb_answer ) : ?>
+		<tr>
+			<th scope="row" style="width: 200px;"><?php echo esc_html( $mb_label ); ?></th>
+			<td><?php echo esc_html( $mb_answer ); ?></td>
+		</tr>
+	<?php endforeach; ?>
+</table>
+<?php endif; ?>
 
 <?php
 
