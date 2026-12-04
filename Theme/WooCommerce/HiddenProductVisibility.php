@@ -79,7 +79,13 @@ class HiddenProductVisibility
             return;
         }
 
-        $post_types = (array) $query->get('post_type');
+        // A main search query carries NO post type at all, and `(array) ''` is
+        // `['']`, not `[]`. Filtering first is what makes the empty case read as
+        // "every post type", which is what WordPress does with it. Without this
+        // the guard reached the secondary queries beside the search results and
+        // skipped the one that renders them, so the page counted 0 results and
+        // then listed them anyway.
+        $post_types = \array_filter((array) $query->get('post_type'));
         $covers_products = empty($post_types)
             || \in_array('product', $post_types, true)
             || \in_array('any', $post_types, true);
@@ -106,7 +112,9 @@ class HiddenProductVisibility
             return;
         }
 
-        $tax_query = (array) $query->get('tax_query');
+        // Same trap: an unset tax_query is '', and `(array) ''` would leave an
+        // empty string sitting in the clause list for WP_Query to parse.
+        $tax_query = \array_filter((array) $query->get('tax_query'));
 
         // NOT IN only subtracts objects that carry the term, so a page, a post
         // or an advice article in the same `any` search is unaffected.
