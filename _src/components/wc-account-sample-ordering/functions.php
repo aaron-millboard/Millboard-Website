@@ -527,6 +527,27 @@ const RANGE_SUBGROUPS = [
         'AMCBF' => 'Board & Batten+',
         'AMDC' => 'Envello Decor Curve',
         'AMDS' => 'Envello Decor Shutter',
+
+        /*
+         * The 2027 ranges, samples live from 4 Dec 2026 although the ranges
+         * themselves do not launch until 7 Jan. Without these three the 46
+         * new board samples all pile into one "Cladding board samples"
+         * accordion while every other range has its own, which is how they
+         * first landed.
+         *
+         * ⚠️ AMCRB is a longer prefix than the AMCR family that already
+         * exists (Envello Reveal), so it has to stay longer than any AMCR
+         * entry anybody adds later. range_subgroup() picks the LONGEST
+         * match, so this is safe as written and would still be safe with
+         * AMCR added, but not if someone shortened this one.
+         *
+         * The 10 Mitered Corner SKUs (AMCPM...) deliberately have no entry:
+         * Dan's sheet files them under board samples, so they stay in the
+         * parent accordion rather than being given a range of their own.
+         */
+        'AMCRB' => 'Envello Ribbed',
+        'AMCC' => 'Lapboard Classic',
+        'AMCH' => 'Lapboard Heritage',
     ],
 ];
 
@@ -891,6 +912,9 @@ function sample_category_labels(): array
         'Cladding: Board & Batten+' => \__('Cladding: Board & Batten+', 'granola'),
         'Cladding: Envello Decor Curve' => \__('Cladding: Envello Decor Curve', 'granola'),
         'Cladding: Envello Decor Shutter' => \__('Cladding: Envello Decor Shutter', 'granola'),
+        'Cladding: Envello Ribbed' => \__('Cladding: Envello Ribbed', 'granola'),
+        'Cladding: Lapboard Classic' => \__('Cladding: Lapboard Classic', 'granola'),
+        'Cladding: Lapboard Heritage' => \__('Cladding: Lapboard Heritage', 'granola'),
         'Cladding trims & corners' => \__('Cladding trims & corners', 'granola'),
         'Fascias & step edges' => \__('Fascias & step edges', 'granola'),
         'Subframe samples' => \__('Subframe samples', 'granola'),
