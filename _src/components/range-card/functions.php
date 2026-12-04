@@ -219,11 +219,41 @@ function build_item_from_term(\WP_Term $term, int $swatch_limit): array
 /**
  * The published products inside a term, including any descendants of it.
  *
+ * Catalogue-hidden products are left out. The card's headline photograph, its
+ * swatch row and its colour count all come from this list, so a product that
+ * is not on sale yet would otherwise be the first thing shown for the range:
+ * on 4 Dec 2026 both Board & Batten+ and Shadow Line+ led with the embargoed
+ * Autumn Oak, photograph, first swatch and colour count alike, on the public
+ * cladding category page.
+ *
  * @param \WP_Term $term The product category.
  * @return array<int> Product IDs.
  */
 function get_product_ids_in_term(\WP_Term $term): array
 {
+    $tax_query = [
+        [
+            'taxonomy' => 'product_cat',
+            'field' => 'term_id',
+            'terms' => $term->term_id,
+            'include_children' => true,
+        ],
+    ];
+
+    // Guarded because the helper is only there once WooCommerce has loaded.
+    if (\function_exists('wc_get_product_visibility_term_ids')) {
+        $hidden = wc_get_product_visibility_term_ids()['exclude-from-catalog'] ?? 0;
+
+        if ($hidden) {
+            $tax_query[] = [
+                'taxonomy' => 'product_visibility',
+                'field' => 'term_taxonomy_id',
+                'terms' => [$hidden],
+                'operator' => 'NOT IN',
+            ];
+        }
+    }
+
     $query = new \WP_Query([
         'post_type' => 'product',
         'post_status' => 'publish',
@@ -232,14 +262,7 @@ function get_product_ids_in_term(\WP_Term $term): array
         'no_found_rows' => true,
         'update_post_meta_cache' => false,
         'update_post_term_cache' => false,
-        'tax_query' => [
-            [
-                'taxonomy' => 'product_cat',
-                'field' => 'term_id',
-                'terms' => $term->term_id,
-                'include_children' => true,
-            ],
-        ],
+        'tax_query' => $tax_query,
     ]);
 
     return $query->posts;
