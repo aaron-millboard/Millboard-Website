@@ -113,6 +113,29 @@ function get_product_ids(\WP_Term $term): array
     $excluded = get_excluded_term_ids($term);
 
     $query = static function (array $tax_query): array {
+        // A product hidden from the catalogue must not appear here. The grid
+        // used to query products by category alone, so `catalog_visibility =
+        // hidden` did nothing: on 4 Dec 2026 the embargoed 2027 cladding
+        // colours were listed, with prices and a sample CTA, on the public
+        // /product-category/composite-cladding/ page.
+        //
+        // This is the same exclusion WooCommerce applies to its own loops.
+        // `exclude-from-catalog` is the right term, not `exclude-from-search`:
+        // the grid is a catalogue listing. Guarded because the helper is only
+        // there once WooCommerce has loaded.
+        if (\function_exists('wc_get_product_visibility_term_ids')) {
+            $hidden = wc_get_product_visibility_term_ids()['exclude-from-catalog'] ?? 0;
+
+            if ($hidden) {
+                $tax_query[] = [
+                    'taxonomy' => 'product_visibility',
+                    'field' => 'term_taxonomy_id',
+                    'terms' => [$hidden],
+                    'operator' => 'NOT IN',
+                ];
+            }
+        }
+
         $q = new \WP_Query([
             'post_type' => 'product',
             'post_status' => 'publish',
