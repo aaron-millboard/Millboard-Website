@@ -147,6 +147,9 @@ if (file_exists($autoloader = __DIR__ . '/vendor/autoload.php')) {
 \Theme\WooCommerce\EmailUnsubscribe::init();
 // Show the terms of sale that actually apply: consumer or business, by persona.
 \Theme\WooCommerce\EmailTerms::init();
+// One mistyped customer address (hotmail.conuk) must not stop the ops "New order"
+// email: WooCommerce puts it in Reply-To and Post SMTP refuses the whole message.
+\Theme\WooCommerce\EmailReplyTo::init();
 
 // The partner portal launch email. Registered so it appears in WooCommerce's
 // email settings, but it has NO trigger: the only way to send it is
