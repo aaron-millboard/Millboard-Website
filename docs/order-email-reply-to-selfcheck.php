@@ -8,7 +8,7 @@
  * Exits non-zero and says which case failed. docs/ is in .deployignore.
  *
  * THE INVARIANT: no Reply-To left in a header may be an address Post SMTP would
- * refuse, because Post SMTP refuses the WHOLE message, not just the header.
+ * refuse, because Post SMTP then refuses the whole message.
  * Everything else is a case of that, or of "leave a good header byte for byte
  * alone".
  *
