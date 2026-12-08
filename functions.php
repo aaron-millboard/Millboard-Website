@@ -116,6 +116,9 @@ if (file_exists($autoloader = __DIR__ . '/vendor/autoload.php')) {
 \Theme\WooCommerce\Territory::init();
 \Theme\WooCommerce\ConsentFields::init();
 \Theme\WooCommerce\WhatsAppFields::init();
+// Refuses a billing email on an ending that is not a real top-level domain
+// (name@hotmail.conuk) while the customer can still fix it. UK only for now.
+\Theme\WooCommerce\CheckoutEmailCheck::init();
 \Theme\WooCommerce\OrderAttribution::init();
 \Theme\WooCommerce\OrderIdentity::init();
 \Theme\WooCommerce\StripePaymentGuard::init();
