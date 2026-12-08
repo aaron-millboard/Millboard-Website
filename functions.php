@@ -109,6 +109,9 @@ if (file_exists($autoloader = __DIR__ . '/vendor/autoload.php')) {
 \Theme\WooCommerce\SampleShipping::init();
 \Theme\WooCommerce\ConsentFields::init();
 \Theme\WooCommerce\WhatsAppFields::init();
+// Refuses a billing email on an ending that is not a real top-level domain
+// (name@hotmail.conuk) while the customer can still fix it. UK only for now.
+\Theme\WooCommerce\CheckoutEmailCheck::init();
 \Theme\WooCommerce\OrderAttribution::init();
 \Theme\WooCommerce\StripePaymentGuard::init();
 // Stops browsers re-running a stored thank-you page, which resends the GA4 purchase.
@@ -137,6 +140,9 @@ if (file_exists($autoloader = __DIR__ . '/vendor/autoload.php')) {
 \Theme\WooCommerce\EmailUnsubscribe::init();
 // Show the terms of sale that actually apply: consumer or business, by persona.
 \Theme\WooCommerce\EmailTerms::init();
+// One mistyped customer address (hotmail.conuk) must not stop the ops "New order"
+// email: WooCommerce puts it in Reply-To and Post SMTP refuses the whole message.
+\Theme\WooCommerce\EmailReplyTo::init();
 
 // The partner portal launch email. Registered so it appears in WooCommerce's
 // email settings, but it has NO trigger: the only way to send it is
