@@ -237,6 +237,7 @@ require_once __DIR__ . '/sample-ordering/inc/millboard-sample-ordering.php';
 \Theme\Hubspot\InlineEmbeds::init();
 \Theme\Hubspot\WriteGuard::init();
 \Theme\Hubspot\Attribution::init();
+\Theme\Hubspot\ConceptAuOrders::init();
 
 // ----------------------------------------------------
 // Analytics guards and server-side conversions.
