@@ -48,7 +48,6 @@ namespace Theme\Emails;
  * a second colon-prefixed line as another parameter, which it then rejects:
  * --sleep first shipped printing "invalid synopsis part: part-mailed" on every
  * invocation, because the last word of a wrapped line was taken for an option.
- * Theme\Summit\Cli has it right and was the model.
  */
 class Cli
 {
