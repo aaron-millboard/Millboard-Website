@@ -243,15 +243,3 @@ require_once __DIR__ . '/sample-ordering/inc/millboard-sample-ordering.php';
 // ----------------------------------------------------
 \Theme\Analytics\TagManagerGuard::init();
 \Theme\Analytics\ConversionEmitter::init();
-
-// ----------------------------------------------------
-// Millboard Summit 2026 invite-only registration.
-// ----------------------------------------------------
-\Theme\Summit\InviteList::init();
-\Theme\Summit\Registrations::init();
-\Theme\Summit\Gate::init();
-\Theme\Summit\Admin::init();
-\Theme\Summit\Cli::init();
-\Theme\Summit\ReviewLog::init();
-\Theme\Summit\Feedback::init();
-\Theme\Summit\ColleagueFeedback::init();
