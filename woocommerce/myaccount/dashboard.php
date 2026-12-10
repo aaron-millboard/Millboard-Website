@@ -16,6 +16,7 @@ defined('ABSPATH') || exit;
 
 use function Granola\Components\WC_Account\account_image;
 use function Granola\Components\WC_Account\can_order_samples;
+use function Granola\Components\WC_Account\can_view_brand_assets;
 use function Granola\Components\WC_Account\get_order_steps;
 use function Granola\Components\WC_Account\get_order_summary;
 use function Granola\Components\WC_Account\get_trackable_order;
@@ -34,6 +35,29 @@ $customer = new WC_Customer($user_id);
 $orders_url = wc_get_endpoint_url('orders', '', wc_get_page_permalink('myaccount'));
 $addresses_url = wc_get_endpoint_url('edit-address', '', wc_get_page_permalink('myaccount'));
 $details_url = wc_get_endpoint_url('edit-account', '', wc_get_page_permalink('myaccount'));
+
+/*
+ * The 2027 launch shelf, for the people who can actually open it.
+ *
+ * Aaron, 10 Dec 2026: point the dashboard at the launch assets in Resources.
+ *
+ * ⚠️ The copy names Ribbed, Lapboard and Autumn Oak, which are embargoed until
+ * 7 January 2027, and this dashboard is the one EVERY logged-in customer sees,
+ * homeowners included. So it is shown to exactly whoever can already reach the
+ * folder it points at, using the same gate as the Resources tab itself. A
+ * customer who cannot open the link is never told the ranges exist, and is
+ * never shown a button that would only bounce them.
+ */
+$mb_launch_assets = can_view_brand_assets()
+    ? add_query_arg(
+        [
+            'mbca' => 'JFHNL',
+            'mbcs' => 'folder',
+            'mbcn' => '2027 New Product Launch',
+        ],
+        wc_get_endpoint_url(ENDPOINT_BRAND_ASSETS, '', wc_get_page_permalink('myaccount'))
+    )
+    : '';
 
 /*
  * Where "Order samples" goes depends on who is looking.
@@ -166,8 +190,22 @@ if (!$mb_international) {
             </h2>
 
             <p class="mb-account-dash__intro">
-                <?php esc_html_e('Everything for your Millboard projects in one place: recent orders, the addresses we deliver to, and the details we hold for you.', 'granola'); ?>
+                <?php
+                if ($mb_launch_assets) {
+                    esc_html_e('Everything you need for the upcoming Ribbed, Lapboard and Autumn Oak product launches can be found in the Resources folder.', 'granola');
+                } else {
+                    esc_html_e('Everything for your Millboard projects in one place: recent orders, the addresses we deliver to, and the details we hold for you.', 'granola');
+                }
+                ?>
             </p>
+
+            <?php if ($mb_launch_assets) : ?>
+                <p class="mb-account-dash__launch">
+                    <a class="mb-account-btn" href="<?php echo esc_url($mb_launch_assets); ?>">
+                        <?php esc_html_e('Product Launch Assets', 'granola'); ?>
+                    </a>
+                </p>
+            <?php endif; ?>
         </div>
 
         <?php
@@ -177,8 +215,24 @@ if (!$mb_international) {
         ?>
         <figure class="mb-account-figure mb-account-dash__hero" aria-hidden="true">
             <?php
-            // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside account_image().
-            echo account_image('dash-hero', 'Lifestyle photograph: a finished Millboard deck in warm evening light');
+            // The photograph carries the same destination as the button, because a
+            // picture of the launch that is not clickable is the thing people try
+            // to click first. `tabindex="-1"` because this whole figure is
+            // aria-hidden: a focusable control inside hidden markup is a keyboard
+            // trap that reads as nothing. The button below is the real route.
+            if ($mb_launch_assets) :
+                ?>
+                <a class="mb-account-dash__hero-link" href="<?php echo esc_url($mb_launch_assets); ?>" tabindex="-1">
+                    <?php
+                    // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside account_image().
+                    echo account_image('dash-hero', 'Lifestyle photograph: a finished Millboard deck in warm evening light');
+                    ?>
+                </a>
+                <?php
+            else :
+                // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside account_image().
+                echo account_image('dash-hero', 'Lifestyle photograph: a finished Millboard deck in warm evening light');
+            endif;
             ?>
         </figure>
 
