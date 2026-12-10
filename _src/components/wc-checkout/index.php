@@ -8,7 +8,13 @@ if (!$checkout->is_registration_enabled() && $checkout->is_registration_required
     return;
 }
 
-// do_action('woocommerce_before_checkout_form', $checkout); // TODO: reactivate.
+// Fire the hook: WooCommerce Stripe Gateway 11.3.0+ only loads the card field script
+// when it has run (did_action check). WooCommerce's own output on it is unhooked,
+// because this theme renders notices in page-header and the coupon form in review-order.
+remove_action('woocommerce_before_checkout_form', 'woocommerce_output_all_notices', 10);
+remove_action('woocommerce_before_checkout_form', 'woocommerce_checkout_login_form', 10);
+remove_action('woocommerce_before_checkout_form', 'woocommerce_checkout_coupon_form', 10);
+do_action('woocommerce_before_checkout_form', $checkout);
 ?>
 
 <form
