@@ -60,6 +60,31 @@ $mb_launch_assets = can_view_brand_assets()
     : '';
 
 /*
+ * Which photograph the hero shows.
+ *
+ * Aaron, 10 Dec 2026: the launch picture must follow the same rule as the
+ * launch copy.
+ *
+ * ⚠️ The copy is gated, but the photograph was not: it is one slot shown to
+ * EVERY logged-in customer. A shot of an unreleased range sitting on a
+ * homeowner's dashboard leaks the launch just as surely as naming it, and
+ * leaks it to people who cannot even open the folder it advertises. So the
+ * launch image is its own slot, used only by whoever already passes the gate.
+ *
+ * Falls back to the everyday hero when the launch slot is unset, rather than
+ * rendering account_image()'s dashed placeholder at somebody who has done
+ * nothing wrong. That matters on the sites where only staff hold the
+ * capability and nobody has set a launch image.
+ */
+$mb_account_images = (array) get_option('millboard_account_images', []);
+
+$mb_hero_slot = ($mb_launch_assets && !empty($mb_account_images['dash-hero-launch']))
+    ? 'dash-hero-launch'
+    : 'dash-hero';
+
+$mb_hero = account_image($mb_hero_slot, 'Lifestyle photograph: a finished Millboard deck in warm evening light');
+
+/*
  * Where "Order samples" goes depends on who is looking.
  *
  * Aaron, 7 Oct 2026: "can the Order samples button go to the sample ordering
@@ -225,13 +250,13 @@ if (!$mb_international) {
                 <a class="mb-account-dash__hero-link" href="<?php echo esc_url($mb_launch_assets); ?>" tabindex="-1">
                     <?php
                     // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside account_image().
-                    echo account_image('dash-hero', 'Lifestyle photograph: a finished Millboard deck in warm evening light');
+                    echo $mb_hero;
                     ?>
                 </a>
                 <?php
             else :
                 // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside account_image().
-                echo account_image('dash-hero', 'Lifestyle photograph: a finished Millboard deck in warm evening light');
+                echo $mb_hero;
             endif;
             ?>
         </figure>
