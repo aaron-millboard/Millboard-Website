@@ -46,6 +46,7 @@ if (file_exists($autoloader = __DIR__ . '/vendor/autoload.php')) {
 \Theme\WordPress\AcfBlockPreviews::init();
 \Theme\Commercial\PartnerProfiles::init();
 \Theme\WordPress\ClientSideMedia::init();
+\Theme\WordPress\YoastMarkButton::init();
 \Theme\WordPress\Emails::init();
 \Theme\WordPress\Escaping::init();
 \Theme\WordPress\Excerpt::init();
