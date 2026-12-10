@@ -17,6 +17,10 @@
  *     day old at most) is posted: nothing completes orders on these sites today, so a bulk
  *     completion one day must not send the whole backlog.
  *  3. A failure never loses the order silently, and never writes customer data to a note or a log.
+ *  4. A 2xx is "posted", never "sent": HubSpot's form endpoint answers 200 to an invalid email as
+ *     readily as to a real order (measured 10 Dec 2026), so the note and the log keep what HubSpot
+ *     said (status, its reference, the start of its reply) without customer data. Product names go
+ *     as plain text, not HTML-escaped.
  *
  * MB_CLASS=<file> runs the same cases against another copy of the class. That is how the baseline
  * runs: a copy mutated back to get_locale() (or with a case removed) has to FAIL, or the cases
@@ -120,6 +124,11 @@ function wp_remote_retrieve_response_code($response)
 function wp_remote_retrieve_body($response)
 {
     return $response['body'] ?? '';
+}
+
+function wp_remote_retrieve_header($response, string $header)
+{
+    return is_array($response) ? ($response['headers'][strtolower($header)] ?? '') : '';
 }
 
 function wc_get_logger()
@@ -558,6 +567,11 @@ reset_world();
 order(13, [], [], [new FakeItem('Enhanced Grain - Antique Oak', 1), new FakeItem('Weathered Oak - Driftwood', 2)]);
 check('several products: one per line, quantity on each', sent_value(C::payload($mb['orders'][13]), 'woo_products'), "Enhanced Grain - Antique Oak x1\nWeathered Oak - Driftwood x2");
 
+// WooCommerce holds item names HTML-escaped; Concept's field is plain text.
+reset_world();
+order(16, [], [], [new FakeItem('Board &amp; Batten+ - Shadow Line', 1), new FakeItem('Millboard&#039;s Lasta-Grip &#8211; Grey', 2)]);
+check('product names are plain text, not HTML-escaped', sent_value(C::payload($mb['orders'][16]), 'woo_products'), "Board & Batten+ - Shadow Line x1\nMillboard's Lasta-Grip \u{2013} Grey x2");
+
 reset_world();
 order(14, ['additional-comments' => "  Call after 5pm  "], ['first' => ' Jane ']);
 $p = C::payload($mb['orders'][14]);
@@ -577,7 +591,7 @@ $o = order(20);
 processing(20);
 run_jobs();
 check('success sets the sent flag', (bool) $o->meta['_mb_concept_au_sent'], true);
-check('success leaves a note on the order', $o->notes, ["Sent to Concept Materials' HubSpot form."]);
+check('success leaves a note on the order', $o->notes, ["Posted to Concept Materials' HubSpot form (HTTP 200)."]);
 processing(20);
 check('a sent order is not queued again', count($mb['jobs']), 0);
 C::dispatch(20, 0);
@@ -590,7 +604,7 @@ processing(21);
 run_jobs();
 check('a 400 is not retried', count($mb['posts']), 1);
 check('a 400 is not flagged as sent', isset($o->meta['_mb_concept_au_sent']), false);
-check('a 400 leaves a note naming the error type', $o->notes, ["Not sent to Concept Materials' HubSpot form: HTTP 400 INVALID_OPTION."]);
+check('a 400 leaves a note naming the error type', $o->notes, ["Not posted to Concept Materials' HubSpot form: HTTP 400 INVALID_OPTION."]);
 check('no customer data in the note or the log', (bool) preg_grep('/jane|citizen|example\.com|Example Street|0400/i', array_merge($o->notes, $mb['logs'])), false);
 
 // A 5xx or a transport failure retries on the schedule, then gives up with a note.
@@ -640,6 +654,49 @@ $mb['responses'] = [['response' => ['code' => 429], 'body' => '']];
 processing(25);
 run_jobs();
 check('a 429 is retried', count($mb['posts']), 2);
+
+// --- 4. What HubSpot said is kept, called "posted", and carries no customer data ----------------
+$ref = '01a26010-e71d-71c3-a9f1-9e3737b7855c';
+$thanks = '{"inlineMessage":"Thanks for submitting the form."}';
+
+reset_world();
+$o = order(26);
+$mb['responses'] = [['response' => ['code' => 200], 'headers' => ['x-hubspot-correlation-id' => $ref], 'body' => $thanks]];
+processing(26);
+run_jobs();
+check('the note carries the status and HubSpot\'s reference', $o->notes, ["Posted to Concept Materials' HubSpot form (HTTP 200, HubSpot ref $ref)."]);
+check('the log keeps the status, the reference and the reply', $mb['logs'], ["info: order 26 posted (attempt 1): HTTP 200, HubSpot ref $ref, reply $thanks"]);
+
+reset_world();
+$o = order(27);
+$mb['responses'] = [['response' => ['code' => 200], 'body' => '{"inlineMessage":"Thanks jane.citizen@example.com, ' . str_repeat('x', 400) . '"}']];
+processing(27);
+run_jobs();
+check('a long reply is cut short in the log', strlen(implode("\n", $mb['logs'])) < 300, true);
+check('an email address in the reply is taken out, not the reply', (bool) preg_grep('/reply \{"inlineMessage":"Thanks \[email\] x/', $mb['logs']), true);
+check('no email address reaches a note or a log', (bool) preg_grep('/jane|citizen|example\.com/i', array_merge($o->notes, $mb['logs'])), false);
+
+reset_world();
+$o = order(28);
+$mb['responses'] = [['response' => ['code' => 400], 'headers' => ['x-hubspot-correlation-id' => 'abc-123'], 'body' => '{"errors":[{"errorType":"INVALID_EMAIL"}]}']];
+processing(28);
+run_jobs();
+check('a failure note carries HubSpot\'s reference too', $o->notes, ["Not posted to Concept Materials' HubSpot form: HTTP 400 INVALID_EMAIL, HubSpot ref abc-123."]);
+check('...and so does the log', $mb['logs'], ['error: order 28 not posted: HTTP 400 INVALID_EMAIL, HubSpot ref abc-123']);
+
+reset_world();
+$o = order(29);
+$mb['responses'] = [['response' => ['code' => 503], 'body' => ''], ['response' => ['code' => 200], 'body' => '{}']];
+processing(29);
+run_jobs();
+check('a retry that works is logged as the second attempt', (bool) preg_grep('/^info: order 29 posted \(attempt 2\)/', $mb['logs']), true);
+
+reset_world();
+$o = order(32);
+$mb['responses'] = [['response' => ['code' => 200], 'headers' => ['x-hubspot-correlation-id' => "ab-12\r\n<i>34"], 'body' => '{}']];
+processing(32);
+run_jobs();
+check('HubSpot\'s reference is cut down to letters, digits and hyphens', $o->notes, ["Posted to Concept Materials' HubSpot form (HTTP 200, HubSpot ref ab-12i34)."]);
 
 echo $failed ? "\n$failed of $total checks FAILED\n" : "\nAll $total checks passed\n";
 exit($failed ? 1 : 0);
