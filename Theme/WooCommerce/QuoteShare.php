@@ -1399,6 +1399,15 @@ class QuoteShare
         $logo_url = self::get_brand_logo_url_for_email();
         $terms_urls = self::get_quote_terms_urls();
 
+        $validity_note_html = '<p style="margin:0;font-size:11px;line-height:1.5;color:#444444;">' . \esc_html(\__('Prices are valid for 30 calendar days', 'granola')) . '</p>';
+        $winter_notice = self::get_winter_notice_paragraphs();
+        if ($winter_notice !== []) {
+            $validity_note_html = '';
+            foreach ($winter_notice as $paragraph) {
+                $validity_note_html .= '<p style="margin:6px 0 0;font-size:11px;line-height:1.5;color:#444444;">' . \esc_html($paragraph) . '</p>';
+            }
+        }
+
         $rows_html = '';
         foreach ($cart_data['lines'] as $line) {
             $item_name = $line;
@@ -1500,7 +1509,7 @@ class QuoteShare
             . '<td style="padding:12px 0 2px;border-top:2px solid #585858;font-weight:700;text-transform:uppercase;letter-spacing:0.03em;color:#222222;text-align:right;">' . \esc_html((string) $cart_data['total']) . '</td>'
             . '</tr>'
             . '</table>'
-            . '<p style="margin:0;font-size:11px;line-height:1.5;color:#444444;">' . \esc_html(\__('Prices are valid for 30 calendar days', 'granola')) . '</p>'
+            . $validity_note_html
             . $restore_html
             . '<div style="margin-top:72px;">'
             . '<p style="margin:0 0 4px;font-size:18px;line-height:1.3;font-weight:400;text-transform:uppercase;letter-spacing:0.08em;color:#222222;">' . \esc_html(\__('Terms and conditions', 'granola')) . '</p>'
