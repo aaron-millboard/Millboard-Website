@@ -35,6 +35,12 @@ namespace Theme\Hubspot;
  * logs the body (WC log source `millboard-crm-write-guard`), so a staging order shows exactly what
  * would have gone out and sends nothing.
  *
+ * POSTED IS NOT DELIVERED. On 10 Dec 2026 the form endpoint answered 200 "Thanks for submitting the
+ * form." to an invalid email, on api.hsforms.com and api-ap1.hsforms.com alike, so a 2xx shows only
+ * that HubSpot received the request. The order note and the log therefore say "posted", and keep what
+ * HubSpot answered: the status, its x-hubspot-correlation-id and the start of its reply. Whether a
+ * contact exists is for Concept's portal to say.
+ *
  * Only what Concept asked for is sent. Their properties differ from ours in two places, Who am I
  * and Project size, so those two are converted. An unrecognised project size is left out and
  * logged rather than sent, because HubSpot can reject a whole submission over one dropdown value
@@ -144,32 +150,34 @@ class ConceptAuOrders
             ]);
 
             $code = \is_wp_error($response) ? 0 : (int) \wp_remote_retrieve_response_code($response);
+            $attempt = (int) $attempt;
+            // HubSpot's own reference for the request: what to quote to HubSpot support.
+            $ref = self::reference($response);
 
             if ($code >= 200 && $code < 300) {
                 $order->update_meta_data(self::SENT, gmdate('c'));
                 $order->save();
-                $order->add_order_note("Sent to Concept Materials' HubSpot form.");
-                self::log('info', sprintf('order %d sent', $order->get_id()));
+                $order->add_order_note(sprintf("Posted to Concept Materials' HubSpot form (HTTP %d%s).", $code, $ref));
+                self::log('info', sprintf('order %d posted (attempt %d): HTTP %d%s, reply %s', $order->get_id(), $attempt + 1, $code, $ref, self::reply($response)));
 
                 return;
             }
 
-            // Neither of these carries customer data: a transport message, or an HTTP code with
-            // HubSpot's error types.
+            // None of these carries customer data: a transport message, or an HTTP code with
+            // HubSpot's error types, and HubSpot's reference.
             $why = \is_wp_error($response) ? $response->get_error_message() : self::reason($response);
             $blocked = \is_wp_error($response) && 'millboard_crm_write_blocked' === $response->get_error_code();
-            $attempt = (int) $attempt;
             $transient = 0 === $code || 429 === $code || $code >= 500;
 
             if (!$blocked && $transient && isset(self::BACKOFF[$attempt]) && \function_exists('as_schedule_single_action')) {
                 \as_schedule_single_action(time() + self::BACKOFF[$attempt], self::ACTION, [$order->get_id(), $attempt + 1], self::GROUP);
-                self::log('warning', sprintf('order %d not sent (%s), retry %d queued', $order->get_id(), $why, $attempt + 1));
+                self::log('warning', sprintf('order %d not posted (%s%s), retry %d queued', $order->get_id(), $why, $ref, $attempt + 1));
 
                 return;
             }
 
-            $order->add_order_note(sprintf("Not sent to Concept Materials' HubSpot form: %s.", $why));
-            self::log('error', sprintf('order %d not sent: %s', $order->get_id(), $why));
+            $order->add_order_note(sprintf("Not posted to Concept Materials' HubSpot form: %s%s.", $why, $ref));
+            self::log('error', sprintf('order %d not posted: %s%s', $order->get_id(), $why, $ref));
         } catch (\Throwable $e) {
             self::log('error', sprintf('dispatch failed for order %s: %s', is_scalar($order_id) ? $order_id : '?', $e->getMessage()));
         }
@@ -283,7 +291,8 @@ class ConceptAuOrders
         $lines = [];
 
         foreach ($order->get_items() as $item) {
-            $lines[] = $item->get_name() . ' x' . (int) $item->get_quantity();
+            // WooCommerce holds the name HTML-escaped ("Board &amp; Batten+"); this is a plain text field.
+            $lines[] = html_entity_decode((string) $item->get_name(), ENT_QUOTES | ENT_HTML5, 'UTF-8') . ' x' . (int) $item->get_quantity();
         }
 
         return implode("\n", $lines);
@@ -299,6 +308,32 @@ class ConceptAuOrders
         $types = array_unique(array_filter(array_column($errors, 'errorType')));
 
         return trim(sprintf('HTTP %d %s', (int) \wp_remote_retrieve_response_code($response), implode(', ', $types)));
+    }
+
+    /**
+     * HubSpot's reference for the request as a ", HubSpot ref ..." tail for a note or a log, or
+     * nothing when it sent none.
+     *
+     * @param mixed $response
+     */
+    private static function reference($response): string
+    {
+        $ref = (string) preg_replace('/[^A-Za-z0-9-]/', '', substr((string) \wp_remote_retrieve_header($response, 'x-hubspot-correlation-id'), 0, 64));
+
+        return '' === $ref ? '' : ', HubSpot ref ' . $ref;
+    }
+
+    /**
+     * The start of HubSpot's reply, with anything that looks like an email address taken out, so a
+     * log never holds customer data.
+     *
+     * @param mixed $response
+     */
+    private static function reply($response): string
+    {
+        $body = (string) preg_replace('/[^\s"\'<>@]+@[^\s"\'<>]+/', '[email]', trim((string) \wp_remote_retrieve_body($response)));
+
+        return strlen($body) > 200 ? substr($body, 0, 200) . '...' : $body;
     }
 
     private static function log(string $level, string $message): void
