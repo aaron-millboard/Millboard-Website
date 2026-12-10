@@ -195,6 +195,34 @@ class QuoteShare
         return self::generate_pdf(self::build_pdf_lines($form_data, $cart_data, $restore_url), $restore_url);
     }
 
+    /**
+     * Winter shutdown 2026 notice for the quote PDF. Replaces the 30-day
+     * validity line until 00:00 UK time on 5 Jan 2027, then disappears.
+     * Temporary: delete this method and its call after that date.
+     *
+     * @param int|null $now Unix time, for testing. Defaults to now.
+     * @return string[] Paragraphs to show, or an empty array when expired.
+     */
+    public static function get_winter_notice_paragraphs(?int $now = null): array
+    {
+        $ends = (new \DateTimeImmutable('2027-01-05 00:00:00', new \DateTimeZone('Europe/London')))->getTimestamp();
+        if (($now ?? \time()) >= $ends) {
+            return [];
+        }
+
+        if (RegionalPricing::current_locale() === 'fr-fr') {
+            return [
+                'Veuillez noter que tous les devis émis expireront le mercredi 23 décembre 2026.',
+                'Nos dates de fermeture hivernale : dernier jour pour les enlèvements le lundi 21 décembre 2026 ; dernier jour pour les livraisons le mardi 22 décembre 2026 ; reprise des commandes et des enlèvements le mardi 5 janvier 2027. Une hausse de prix de 2 % s\'appliquera à tous les devis à partir du 4 janvier 2027.',
+            ];
+        }
+
+        return [
+            'Please note that all quotes issued will expire on Wednesday 23 December 2026.',
+            'Our winter shutdown dates are: last date for collections Monday 21 December 2026; last date for deliveries Tuesday 22 December 2026; orders and collections resume Tuesday 5 January 2027. A 2% price increase will apply to all quotations from 4 January 2027.',
+        ];
+    }
+
     private static function render_quote_pdf_html(array $form_data, array $cart_data, string $restore_url = ''): string
     {
         $logo_src = self::get_brand_logo_src_for_pdf();
@@ -235,7 +263,16 @@ class QuoteShare
 
         $line_count = \count($cart_data['lines']);
         $sales_notes_penalty = !empty($form_data['sales_notes']) ? 36 : 0;
-        $terms_margin_top = \max(72, 260 - ($line_count * 22) - $sales_notes_penalty);
+        $winter_notice = self::get_winter_notice_paragraphs();
+        $validity_note_html = '<p class="quote-total-note">' . \esc_html__('Prices are valid for 30 calendar days', 'granola') . '</p>';
+        if ($winter_notice !== []) {
+            $validity_note_html = '';
+            foreach ($winter_notice as $paragraph) {
+                $validity_note_html .= '<p class="quote-total-note quote-total-note--notice">' . \esc_html($paragraph) . '</p>';
+            }
+        }
+        $winter_notice_penalty = $winter_notice !== [] ? 70 : 0;
+        $terms_margin_top = \max(72, 260 - ($line_count * 22) - $sales_notes_penalty - $winter_notice_penalty);
 
         $terms_links_html = '<div class="quote-terms" style="margin-top:' . (int) $terms_margin_top . 'px;">'
             . '<p class="quote-terms__title">' . \esc_html__('Terms and conditions', 'granola') . '</p>';
@@ -283,6 +320,7 @@ class QuoteShare
         .quote-total__label, .quote-total__value { display: table-cell; padding: 12px 0 2px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
         .quote-total__value { text-align: right; }
         .quote-total-note { margin: 0; font-size: 11px; color: #444; }
+        .quote-total-note--notice { margin: 6px 0 0; line-height: 1.5; }
         .quote-actions { margin-top: 20px; }
         .g-button { display: inline-block; padding: 10px 14px; border: 1px solid #5d5d5d; background: #5d5d5d; color: #fff; text-decoration: none; text-transform: uppercase; font-size: 11px; font-weight: 400; letter-spacing: 0.08em; font-family: "F37 Ginger", Helvetica, sans-serif; }
         .quote-terms { }
@@ -328,7 +366,7 @@ class QuoteShare
             <span class="quote-total__label">' . \esc_html__('Total', 'granola') . '</span>
             <span class="quote-total__value">' . \esc_html((string) $cart_data['total']) . '</span>
         </div>
-        <p class="quote-total-note">' . \esc_html__('Prices are valid for 30 calendar days', 'granola') . '</p>
+        ' . $validity_note_html . '
 
         ' . $restore_link_html . '
         ' . $terms_links_html . '
