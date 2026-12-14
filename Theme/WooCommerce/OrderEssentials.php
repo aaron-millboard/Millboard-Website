@@ -123,6 +123,27 @@ class OrderEssentials
             'config' => 'ds99',
             'parts' => ['K9968J360' => [0.9, 1.12], 'K1363B360' => [0.26, 0.32]],
         ],
+        // France only (see JOUPLAST_CHOICES): the same joists, on Jouplast pedestals.
+        'pp50j' => [
+            'label' => 'Plas-Pro 50x50 with Jouplast pedestals',
+            'config' => 'pp50',
+            'parts' => ['P0505B240' => [1.5, 1.8]],
+        ],
+        'pp125j' => [
+            'label' => 'Plas-Pro 125x50 with Jouplast pedestals',
+            'config' => 'pp125',
+            'parts' => ['P1205B300' => [1.2, 1.4333]],
+        ],
+        'ds51j' => [
+            'label' => 'DuoSpan 51mm with Jouplast pedestals',
+            'config' => 'ds51',
+            'parts' => ['K5168J360' => [0.9, 1.12]],
+        ],
+        'ds99j' => [
+            'label' => 'DuoSpan 99mm with Jouplast pedestals',
+            'config' => 'ds99',
+            'parts' => ['K9968J360' => [0.9, 1.12]],
+        ],
     ];
 
     /**
@@ -143,6 +164,10 @@ class OrderEssentials
         'ds99dl' => ['duolift' => true, 'posts' => false],
         'ds99p' => ['duolift' => false, 'posts' => true],
         'none' => ['duolift' => false, 'posts' => false],
+        'pp50j' => ['duolift' => false, 'posts' => false, 'jouplast' => true],
+        'pp125j' => ['duolift' => false, 'posts' => false, 'jouplast' => true],
+        'ds51j' => ['duolift' => false, 'posts' => false, 'jouplast' => true],
+        'ds99j' => ['duolift' => false, 'posts' => false, 'jouplast' => true],
     ];
 
     /** DuoLift component SKUs (5.7). */
@@ -153,6 +178,50 @@ class OrderEssentials
         'feet' => 'PMFP010',
         'acoustic' => 'PMAP010',
     ];
+
+    /**
+     * French Jouplast pedestals, from the "Height lookups" tab of the 31 Jul 2026
+     * matrix (FR engine). Pedestals per m2 by config, residential then commercial.
+     */
+    private const JOUPLAST_PLOTS_PER_M2 = [
+        'pp50' => [6.5, 9.0],
+        'pp125' => [3.0, 5.5],
+        'ds51' => [3.84, 6.68],
+        'ds99' => [2.32, 3.8],
+    ];
+
+    /** Joist height (mm) deducted from FFL, before the 32mm board, to get the pedestal height. */
+    private const JOUPLAST_JOIST_HEIGHT = [
+        'pp50' => 50,
+        'pp125' => 125,
+        'ds51' => 51,
+        'ds99' => 99,
+    ];
+
+    private const JOUPLAST_BOARD_DEPTH = 32;
+
+    /**
+     * [pedestal height from, to (mm, inclusive), SKU, pedestals per bag]. The
+     * calculator takes the FIRST match, so 50-60mm gets the 40/60.
+     * ponytail: 31-39mm also gets the 40/60, which only reaches down to 40mm.
+     * That copies the calculator exactly; Stefan to rule on the 30-40mm gap.
+     */
+    private const JOUPLAST_BANDS = [
+        [8, 20, 'PIH008020-FR', 20],
+        [20, 30, 'PIH020030L-FR', 60],
+        [31, 60, 'PIH040060-FR', 11],
+        [50, 80, 'PIH050080-FR', 11],
+        [80, 140, 'PIH080140-FR', 11],
+        [140, 230, 'PH140230-FR', 11],
+    ];
+
+    /** Above the top band, each 140/230 pedestal takes 60mm risers, sold 60 to a bag. */
+    private const JOUPLAST_RISER_SKU = 'PIH060FIX-FR';
+    private const JOUPLAST_RISER_HEIGHT = 60;
+    private const JOUPLAST_RISERS_PER_BAG = 60;
+
+    /** Subframe choices that only exist where Jouplast is sold. */
+    private const JOUPLAST_CHOICES = ['pp50j', 'pp125j', 'ds51j', 'ds99j'];
 
     private const POST_SKU = 'P1010B300';
     private const SESSION_ESSENTIALS_DECLINED = 'millboard_order_essentials_declined';
@@ -1289,7 +1358,28 @@ class OrderEssentials
 
         $value = (string) \WC()->session->get(self::SESSION_SUBFRAME, '');
 
-        return isset(self::SUBFRAME_CHOICES[$value]) ? $value : '';
+        return self::subframe_choice_allowed($value) ? $value : '';
+    }
+
+    /**
+     * Jouplast pedestals are a French line: only the France engine has them, and only
+     * fr-fr sells them. An allowlist, like the acoustic pads, so another store is one
+     * entry away.
+     */
+    public static function jouplast_available(): bool
+    {
+        $allowed = (array) \apply_filters('millboard_order_essentials_jouplast_locales', ['fr-fr']);
+
+        return \in_array(self::site_locale(), $allowed, true);
+    }
+
+    private static function subframe_choice_allowed(string $choice): bool
+    {
+        if (!isset(self::SUBFRAME_CHOICES[$choice])) {
+            return false;
+        }
+
+        return !\in_array($choice, self::JOUPLAST_CHOICES, true) || self::jouplast_available();
     }
 
     /**
@@ -1300,7 +1390,10 @@ class OrderEssentials
         $labels = [];
 
         foreach (self::SUBFRAME_CHOICES as $key => $choice) {
-            $labels[$key] = (string) $choice['label'];
+            if (self::subframe_choice_allowed((string) $key)) {
+                // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- fixed labels, translated in Loco.
+                $labels[$key] = \__((string) $choice['label'], 'granola');
+            }
         }
 
         return $labels;
@@ -1314,7 +1407,7 @@ class OrderEssentials
 
         \WC()->session->set(
             self::SESSION_SUBFRAME,
-            isset(self::SUBFRAME_CHOICES[$choice]) ? $choice : ''
+            self::subframe_choice_allowed($choice) ? $choice : ''
         );
     }
 
@@ -1404,6 +1497,74 @@ class OrderEssentials
         }
 
         return null;
+    }
+
+    /**
+     * The Jouplast pedestal for a config and FFL, as ['band' => JOUPLAST_BANDS row,
+     * 'risers' => 60mm risers per pedestal]. Pedestal height is FFL minus the joist
+     * minus the 32mm board, as the France engine does. Above the top band the 140/230
+     * is used with risers; below the bottom band there is no match, so the step warns.
+     *
+     * @return array{band: array, risers: int}|null
+     */
+    private static function lookup_jouplast(string $config, int $ffl): ?array
+    {
+        $joist = self::JOUPLAST_JOIST_HEIGHT[$config] ?? null;
+
+        if ($joist === null || $ffl < 1) {
+            return null;
+        }
+
+        $height = $ffl - $joist - self::JOUPLAST_BOARD_DEPTH;
+        $bands = self::JOUPLAST_BANDS;
+        $top = $bands[\count($bands) - 1];
+
+        if ($height > $top[1]) {
+            return ['band' => $top, 'risers' => (int) ceil(($height - $top[1]) / self::JOUPLAST_RISER_HEIGHT)];
+        }
+
+        foreach ($bands as $band) {
+            if ($height >= $band[0] && $height <= $band[1]) {
+                return ['band' => $band, 'risers' => 0];
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Pedestal bags (and riser bags) for a Jouplast build: pedestals = area x
+     * pedestals per m2, then divided by the bag size, because the website sells
+     * the bag. No waste, for the same reason as DuoLift: the area already carries it.
+     *
+     * @return array<int, float>
+     */
+    private static function get_jouplast_requirements(string $config, int $ffl, float $area, bool $commercial): array
+    {
+        $match = self::lookup_jouplast($config, $ffl);
+        $rates = self::JOUPLAST_PLOTS_PER_M2[$config] ?? null;
+
+        if ($match === null || $rates === null) {
+            return [];
+        }
+
+        $pedestals = $area * (float) ($commercial ? $rates[1] : $rates[0]);
+        $required = [];
+        $id = \wc_get_product_id_by_sku((string) $match['band'][2]);
+
+        if ($id) {
+            $required[(int) $id] = $pedestals / (int) $match['band'][3];
+        }
+
+        if ($match['risers'] > 0) {
+            $riser_id = \wc_get_product_id_by_sku(self::JOUPLAST_RISER_SKU);
+
+            if ($riser_id) {
+                $required[(int) $riser_id] = $pedestals * $match['risers'] / self::JOUPLAST_RISERS_PER_BAG;
+            }
+        }
+
+        return $required;
     }
 
     /**
@@ -1517,11 +1678,13 @@ class OrderEssentials
                     }
                 }
 
-                if (\in_array('composite-decking', $slugs, true)) {
+                // fr-fr's range roots are terrasses-composites and bardage; it has
+                // composite-decking and composite-cladding terms, but no board sits under them.
+                if (array_intersect(['composite-decking', 'terrasses-composites'], $slugs)) {
                     $decking = true;
                 }
 
-                if (\in_array('composite-cladding', $slugs, true)) {
+                if (array_intersect(['composite-cladding', 'bardage'], $slugs)) {
                     $cladding = true;
                 }
             }
@@ -1649,6 +1812,13 @@ class OrderEssentials
             }
         }
 
+        // ---- Jouplast pedestals, France only ----
+        if ($needs['jouplast']) {
+            foreach (self::get_jouplast_requirements($config, $ffl, $area, $commercial) as $id => $quantity) {
+                $required[$id] = ($required[$id] ?? 0) + $quantity;
+            }
+        }
+
         // ---- Posts, for the PP125-with-posts and DS99P builds ----
         if ($needs['posts']) {
             $post_height = self::lookup_post_height($ffl);
@@ -1687,7 +1857,7 @@ class OrderEssentials
         $config = self::detect_subframe_config($source_lines);
 
         if ($config === null) {
-            return ['config' => null, 'duolift' => false, 'posts' => false, 'needed' => false];
+            return ['config' => null, 'duolift' => false, 'posts' => false, 'jouplast' => false, 'needed' => false];
         }
 
         // Either the customer's chosen system or the basket can call for these.
@@ -1700,12 +1870,15 @@ class OrderEssentials
         $posts = $implied['posts']
             || (self::basket_has_sku($source_lines, self::POST_SKU)
                 && \in_array($config, ['pp125', 'ds99'], true));
+        $jouplast = self::jouplast_available()
+            && (!empty($implied['jouplast']) || self::basket_has_category($source_lines, 'jouplast'));
 
         return [
             'config' => $config,
             'duolift' => $duolift,
             'posts' => $posts,
-            'needed' => $duolift || $posts,
+            'jouplast' => $jouplast,
+            'needed' => $duolift || $posts || $jouplast,
         ];
     }
 
@@ -1741,6 +1914,10 @@ class OrderEssentials
         }
 
         if ($needs['posts'] && self::lookup_post_height($ffl) === null) {
+            return true;
+        }
+
+        if ($needs['jouplast'] && self::lookup_jouplast((string) $needs['config'], $ffl) === null) {
             return true;
         }
 
