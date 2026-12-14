@@ -392,15 +392,15 @@ if ($count === 0) {
 
                                 <div class="cart__order-essentials__item-meta">
                                     <?php
-                                    // number_format already returns a string with
-                                    // thousands separators, so running it through
-                                    // %.2f as well truncated anything over 999 to
-                                    // the digits before the comma.
+                                    // wc_price, so each store uses its own separators and
+                                    // symbol position (fr-fr: "15,63 €", not "€15.63").
+                                    // Never run the result through %.2f: it truncates at
+                                    // the thousands separator.
                                     echo esc_html(
                                         sprintf(
                                             /* translators: %s: unit price including currency symbol. */
                                             __('%s each', 'granola'),
-                                            get_woocommerce_currency_symbol() . number_format($essentials_unit_price, 2)
+                                            html_entity_decode(wp_strip_all_tags(wc_price($essentials_unit_price)), ENT_QUOTES, "UTF-8")
                                         )
                                     );
 
@@ -412,7 +412,7 @@ if ($count === 0) {
                                             /* translators: 1: quantity, 2: line total with currency symbol. */
                                             __('%1$d for %2$s', 'granola'),
                                             $essentials_recommended_qty,
-                                            get_woocommerce_currency_symbol() . number_format($essentials_unit_price * $essentials_recommended_qty, 2)
+                                            html_entity_decode(wp_strip_all_tags(wc_price($essentials_unit_price * $essentials_recommended_qty)), ENT_QUOTES, "UTF-8")
                                         ));
                                     }
                                     ?>
