@@ -5,9 +5,10 @@
  * already on the page, each card naming the topics it belongs to, so a chip
  * only hides the cards outside its topic; nothing is fetched.
  *
- * The chosen topic is kept in the address as ?topic=<slug>, replaced rather
- * than pushed, so Back still leaves the page in one step, and coming back to it
- * from a guide opens on the same topic.
+ * The chosen topic is kept in sessionStorage per page, never in the address:
+ * a ?topic= URL was one more parameter page for crawlers (crawl budget,
+ * Dec 2026). Coming back to the page from a guide still opens on the same
+ * topic.
  */
 export default class AdviceFilterBar {
     constructor(element) {
@@ -27,7 +28,7 @@ export default class AdviceFilterBar {
             chip.addEventListener('click', () => this.select(chip, true));
         });
 
-        const slug = new URLSearchParams(window.location.search).get('topic');
+        const slug = this.recall();
         const chosen = slug ? this.chips.find((chip) => chip.dataset.adviceSlug === slug) : null;
 
         if (chosen) {
@@ -65,19 +66,27 @@ export default class AdviceFilterBar {
         }
     }
 
+    key() {
+        return `advice-topic:${window.location.pathname}`;
+    }
+
+    recall() {
+        try {
+            return window.sessionStorage.getItem(this.key());
+        } catch (error) {
+            return null;
+        }
+    }
+
     remember(slug) {
-        if (!window.history || !window.history.replaceState) {
-            return;
+        try {
+            if (slug) {
+                window.sessionStorage.setItem(this.key(), slug);
+            } else {
+                window.sessionStorage.removeItem(this.key());
+            }
+        } catch (error) {
+            // Storage blocked: the filter still works, it is just not remembered.
         }
-
-        const url = new URL(window.location.href);
-
-        if (slug) {
-            url.searchParams.set('topic', slug);
-        } else {
-            url.searchParams.delete('topic');
-        }
-
-        window.history.replaceState(window.history.state, '', url.toString());
     }
 }

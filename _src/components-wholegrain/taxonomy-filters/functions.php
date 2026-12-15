@@ -72,12 +72,6 @@ function get_taxonomy_items($args): array
 
     $post_type = !empty($args['post_type']) ? $args['post_type'] : get_post_type();
 
-    // Get current URL without query parameters.
-    $current_url = \network_home_url($_SERVER['REQUEST_URI']);
-    if (empty($args['preserve_url'])) {
-        $current_url = strtok($current_url, '?');
-    }
-
     // Get post IDs for the current post type to filter terms
     $post_ids = [];
     if (!empty($post_type)) {
@@ -159,32 +153,33 @@ function get_taxonomy_items($args): array
         'taxonomy-filters__item',
     ];
 
+    // Active term from the query string, single-select, exact match.
+    $current_term_slug = '';
+    if (!empty($args['preserve_url']) && isset($_GET[$args['taxonomy']]) && is_string($_GET[$args['taxonomy']])) {
+        $current_term_slug = \sanitize_title(\wp_unslash($_GET[$args['taxonomy']]));
+    }
+
     foreach ($terms as $key => $item) {
-        $nofollow = false;
-
-        // Generate URL based on preserve_url setting
-        if (!empty($args['preserve_url'])) {
-            $nofollow = true; // adding query args to URL, links should be nofollowed.
-
-            // Single-select: each link sets one term, never appends to the current ones.
-            // Appending made an unbounded crawl space of ?category=a+b+c URLs (12 Oct 2026 bot flood).
-            $item_url = \add_query_arg([
-                $args['taxonomy'] => $item->slug,
-            ], $current_url);
-        } else {
-            $item_url = \get_term_link($item->slug, $item->taxonomy);
-        }
-
         $items[$key] = [
             'title' => $item->name,
-            'url' => $item_url,
             'classes' => $button_classes,
             'li_classes' => ['taxonomy-filters__item-wrap'],
-            'attributes' => [
-                // prevent Google (etc) wasting crawl budget on query param pages.
-                'rel' => !empty($nofollow) ? 'nofollow' : null,
-            ]
         ];
+
+        /*
+         * Query-string filters render as buttons with no href, and the script
+         * swaps the results in place without touching the address bar.
+         * Links made every ?<taxonomy>=<slug> page a crawl target, and neither
+         * nofollow, noindex nor robots.txt stopped bots following them
+         * (crawl budget, Dec 2026). The server still answers the parameter;
+         * only the script asks for it now.
+         */
+        if (!empty($args['preserve_url'])) {
+            $items[$key]['term'] = $item->slug;
+            $items[$key]['taxonomy'] = $args['taxonomy'];
+        } else {
+            $items[$key]['url'] = \get_term_link($item->slug, $item->taxonomy);
+        }
 
         // Add image if show_images is enabled and term has an image
         if ($args['show_images']) {
@@ -195,25 +190,14 @@ function get_taxonomy_items($args): array
             }
         }
 
-        // Check for active term from query parameter if preserve_url is enabled
-        $current_term_slug = '';
-        if (!empty($args['preserve_url']) && isset($_GET[$args['taxonomy']])) {
-            $current_term_slug = \sanitize_text_field($_GET[$args['taxonomy']]);
-        }
-
-        // Check if current.
-        if ($args['current_item_id'] === $item->term_id || strpos($current_term_slug, $item->slug) !== false) {
+        // Check if current. Pressing the current filter again clears it.
+        if ($args['current_item_id'] === $item->term_id || $current_term_slug === $item->slug) {
             $items[$key]['classes'][] = 'taxonomy-filters__item--current';
             $items[$key]['li_classes'][] = 'taxonomy-filters__item-wrap--current';
+            $items[$key]['current'] = true;
 
-            $query_arg = !empty($_GET[$args['taxonomy']]) ? \sanitize_text_field($_GET[$args['taxonomy']]) : '';
-            $cleaned_arg = trim(str_replace($item->slug, '', $query_arg));
-            if (empty($cleaned_arg)) {
-                $items[$key]['url'] = \remove_query_arg($args['taxonomy'], $current_url);
-            } else {
-                $items[$key]['url'] = \add_query_arg([
-                    $args['taxonomy'] => str_replace(' ', '+', $cleaned_arg),
-                ], $current_url);
+            if (!empty($args['preserve_url'])) {
+                $items[$key]['term'] = '';
             }
         }
     }
@@ -256,6 +240,21 @@ function get_reset_item($args): array
     if (empty($is_filtered_page)) {
         $title = \_x('Displaying all', 'Category filter clear button text', 'granola');
         $classes[] = 'taxonomy-filters__item--current';
+    }
+
+    // A button, like the terms, so no ?<taxonomy>= URL reaches the markup.
+    if (!empty($args['preserve_url'])) {
+        return [
+            'title' => $title,
+            'term' => '',
+            'taxonomy' => $args['taxonomy'],
+            'current' => empty($is_filtered_page),
+            'classes' => $classes,
+            'li_classes' => [
+                'taxonomy-filters__item-wrap',
+                'taxonomy-filters__item-wrap--all',
+            ],
+        ];
     }
 
     return [
