@@ -50,9 +50,18 @@ const load = async (filters, url, scroll) => {
         outgoing[0].before(...incoming);
         outgoing.forEach((node) => node.remove());
 
-        // Cards fade in on scroll; the observer never saw these ones.
+        // Cards fade in on scroll and Perfmatters lazy-loads images; neither
+        // observer saw these, so show the cards and hand images to native lazy loading.
         incoming.forEach((node) => {
             node.querySelectorAll('.animate').forEach((el) => el.classList.add('animate--play'));
+            node.querySelectorAll('img[data-src]').forEach((img) => {
+                img.loading = 'lazy';
+                ['sizes', 'srcset', 'src'].forEach((attr) => {
+                    if (img.dataset[attr]) {
+                        img.setAttribute(attr, img.dataset[attr]);
+                    }
+                });
+            });
         });
 
         document.dispatchEvent(new CustomEvent('taxonomy-filters:updated', { detail: { nodes: incoming } }));
