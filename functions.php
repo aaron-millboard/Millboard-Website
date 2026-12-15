@@ -125,6 +125,8 @@ if (file_exists($autoloader = __DIR__ . '/vendor/autoload.php')) {
 \Theme\WooCommerce\StripePaymentGuard::init();
 // Stops browsers re-running a stored thank-you page, which resends the GA4 purchase.
 \Theme\WooCommerce\OrderReceivedCache::init();
+// Pushes the `online_order` dataLayer event (non-sample product value only) for the FR Shopping test.
+\Theme\WooCommerce\OnlineOrderEvent::init();
 \Theme\WooCommerce\QuoteShare::init();
 \Theme\WooCommerce\Settings::init();
 \Theme\WooCommerce\OrderEssentials::init();
