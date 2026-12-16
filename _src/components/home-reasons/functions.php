@@ -80,11 +80,11 @@ function filter_args(array $args): ?array
     // leaves behind after adding one and changing their mind. Rendering it
     // would put a stray icon in the grid.
     //
-    // The stagger cycles every third item, so a row arrives left to right and
-    // the next row starts again rather than the ninth card waiting a second
-    // and a half. It is keyed to the position in the list rather than to the
-    // rendered column, because the column count changes with the viewport and
-    // CSS cannot tell PHP which one an item landed in.
+    // The stagger runs straight down the list, so the cards arrive in reading
+    // order at any column count. It used to cycle every third item, which on
+    // the five-across desktop row landed cards 1 and 4 together and read as
+    // random. 100ms a step keeps the ninth card under a second behind the
+    // first; each card's own fade is untouched.
     // -------------------------------------------------------------------------
     $available = icons();
 
@@ -96,7 +96,7 @@ function filter_args(array $args): ?array
         $key = $reason['icon'] ?? '';
 
         $reason['icon_id'] = isset($available[$key]) ? icon_id($available[$key]) : 0;
-        $reason['delay'] = ($index % 3) * 126;
+        $reason['delay'] = $index * 100;
 
         return $reason;
     }, $args['reasons'], array_keys($args['reasons']));
