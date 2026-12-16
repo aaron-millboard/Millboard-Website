@@ -30,7 +30,7 @@ $arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         <ul class="architect-applications__tiles" role="list">
             <?php foreach ($args['tiles'] as $tile) { ?>
                 <li class="mbh-reveal">
-                    <a class="architect-applications__tile" href="<?= esc_url($tile['link']['url']); ?>"<?= !empty($tile['link']['target']) ? ' target="_blank" rel="noopener"' : ''; ?>>
+                    <a class="architect-applications__tile" href="<?= esc_url($tile['link']['url']); ?>"<?= !empty($tile['link']['target']) ? ' target="_blank" rel="noopener"' : ''; ?><?= $tile['gallery_category'] instanceof \WP_Term ? ' data-filter-preselect="image_category:' . esc_attr($tile['gallery_category']->slug) . '"' : ''; ?>>
                         <?= \Granola\Component::get('image', $tile['image']); ?>
                         <span class="architect-applications__label"><?= esc_html($tile['label']); ?><?= $arrow; ?></span>
                     </a>

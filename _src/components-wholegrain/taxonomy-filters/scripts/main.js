@@ -104,3 +104,49 @@ document.addEventListener('click', (event) => {
         load(filters, link.href, true);
     }
 });
+
+// Arriving pre-filtered, still without a parameter URL: a link carrying
+// data-filter-preselect="<taxonomy>:<slug>" leaves the term in sessionStorage for
+// its target page, and that page presses the matching filter once on load.
+const preselectKey = (pathname) => `taxonomy-filter:${pathname}`;
+
+document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[data-filter-preselect]');
+
+    if (!link) {
+        return;
+    }
+
+    try {
+        window.sessionStorage.setItem(preselectKey(new URL(link.href).pathname), link.dataset.filterPreselect);
+    } catch (error) {
+        // Storage blocked: the visitor lands on the unfiltered page.
+    }
+});
+
+const applyPreselect = () => {
+    let wanted = null;
+
+    try {
+        wanted = window.sessionStorage.getItem(preselectKey(window.location.pathname));
+        window.sessionStorage.removeItem(preselectKey(window.location.pathname));
+    } catch (error) {
+        return;
+    }
+
+    const [taxonomy, term] = (wanted || '').split(':');
+
+    if (!term) {
+        return;
+    }
+
+    [...document.querySelectorAll('.taxonomy-filters [data-filter-term]')]
+        .find((button) => button.dataset.filterTaxonomy === taxonomy && button.dataset.filterTerm === term)
+        ?.click();
+};
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', applyPreselect);
+} else {
+    applyPreselect();
+}
