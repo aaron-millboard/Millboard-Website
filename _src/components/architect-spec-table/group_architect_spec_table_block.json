@@ -1,0 +1,105 @@
+{
+    "key": "group_architect_spec_table_block",
+    "title": "Block - Architect Spec Table",
+    "fields": [
+        {
+            "key": "field_architect_spec_table_eyebrow",
+            "name": "eyebrow",
+            "label": "Eyebrow",
+            "type": "text"
+        },
+        {
+            "key": "field_architect_spec_table_heading",
+            "name": "heading",
+            "label": "Heading",
+            "type": "textarea",
+            "rows": 2,
+            "new_lines": ""
+        },
+        {
+            "key": "field_architect_spec_table_intro",
+            "name": "intro",
+            "label": "Intro",
+            "type": "textarea",
+            "rows": 2,
+            "new_lines": ""
+        },
+        {
+            "key": "field_architect_spec_table_link",
+            "name": "link",
+            "label": "Link",
+            "type": "link",
+            "return_format": "array"
+        },
+        {
+            "key": "field_architect_spec_table_columns",
+            "name": "columns",
+            "label": "Columns",
+            "type": "repeater",
+            "layout": "table",
+            "button_label": "Add column",
+            "max": 3,
+            "sub_fields": [
+                {
+                    "key": "field_architect_spec_table_columns_label",
+                    "name": "label",
+                    "label": "Product",
+                    "type": "text",
+                    "required": 1
+                }
+            ]
+        },
+        {
+            "key": "field_architect_spec_table_rows",
+            "name": "rows",
+            "label": "Rows",
+            "type": "repeater",
+            "layout": "block",
+            "button_label": "Add row",
+            "sub_fields": [
+                {
+                    "key": "field_architect_spec_table_rows_label",
+                    "name": "label",
+                    "label": "Label",
+                    "type": "text",
+                    "required": 1
+                },
+                {
+                    "key": "field_architect_spec_table_rows_cells",
+                    "name": "cells",
+                    "label": "Values",
+                    "type": "textarea",
+                    "rows": 3,
+                    "new_lines": "",
+                    "instructions": "One value per line, in column order. Figures must be signed off by Technical."
+                }
+            ]
+        },
+        {
+            "key": "field_architect_spec_table_note",
+            "name": "note",
+            "label": "Note",
+            "type": "textarea",
+            "rows": 2,
+            "new_lines": ""
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "block",
+                "operator": "==",
+                "value": "acf/architect-spec-table"
+            }
+        ]
+    ],
+    "menu_order": 0,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "active": true,
+    "show_in_rest": 0,
+    "granola_save_location": 0,
+    "modified": 1797465600
+}
