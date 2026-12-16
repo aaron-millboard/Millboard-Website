@@ -333,3 +333,9 @@
         line-height: 1.6;
     }
 }
+
+// A fieldset holding only hidden fields (the newsletter's country) still took a
+// row gap in the form's column, so it leaves the layout.
+.arch-hsform fieldset:not(:has(input:not([type='hidden']), select, textarea, .hs-richtext)) {
+    display: none;
+}
