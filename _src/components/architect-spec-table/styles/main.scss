@@ -45,6 +45,8 @@
         width: 100%;
         min-width: #{px-to-rem(520)};
         margin: 0;
+        // The theme boxes every table; this one is ruled lines only.
+        border: 0;
         border-collapse: collapse;
         table-layout: fixed;
 
