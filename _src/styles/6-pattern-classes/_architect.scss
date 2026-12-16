@@ -167,3 +167,9 @@
         height: #{px-to-rem($size)};
     }
 }
+
+// The theme spaces every li after the first (li + li). Lists with a class here
+// are layouts (tiles, links), so their items line up; lists in body copy keep it.
+.arch ul[class] {
+    --list--item--spacing: 0;
+}
