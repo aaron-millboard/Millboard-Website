@@ -1,0 +1,305 @@
+// =============================================================================
+// Architect Contact
+// =============================================================================
+
+.architect-contact {
+    background-color: var(--color--foreground);
+    // The hero's video-call button jumps here; leave room for the sticky header.
+    scroll-margin-top: #{px-to-rem(80)};
+
+    &__banner {
+        position: relative;
+        display: flex;
+        align-items: flex-end;
+        min-height: clamp(#{px-to-rem(440)}, 36vw, #{px-to-rem(520)});
+        overflow: hidden;
+
+        @include mq('home-compact') {
+            align-items: center;
+        }
+    }
+
+    &__image {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 78% center;
+    }
+
+    &__shade {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(#{rgba(#2f292e, 0)} 30%, #{rgba(#2f292e, 0.85)});
+        pointer-events: none;
+
+        @include mq('home-compact') {
+            background: linear-gradient(90deg, #{rgba(#2f292e, 0.75)}, #{rgba(#2f292e, 0)} 60%);
+        }
+    }
+
+    &__banner .arch__wrap {
+        position: relative;
+        padding-block: #{px-to-rem(56)};
+
+        @include mq('home-compact') {
+            padding-block: #{px-to-rem(80)};
+        }
+    }
+
+    &__intro {
+        max-width: #{px-to-rem(560)};
+
+        .arch-heading {
+            margin-bottom: #{px-to-rem(32)};
+        }
+    }
+
+    &__name {
+        font-size: #{px-to-rem(18)};
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+    }
+
+    &__role {
+        margin-top: #{px-to-rem(4)} !important;
+        font-size: #{px-to-rem(14)};
+        color: var(--arch-muted);
+    }
+
+    &__body {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, #{px-to-rem(380)}), 1fr));
+        gap: clamp(#{px-to-rem(48)}, 6vw, #{px-to-rem(80)});
+        padding-block: clamp(#{px-to-rem(48)}, 5vw, #{px-to-rem(64)});
+    }
+
+    &__lead {
+        margin-bottom: #{px-to-rem(32)} !important;
+        font-size: #{px-to-rem(17)};
+        line-height: 1.75;
+        color: var(--arch-muted);
+    }
+
+    &__list {
+        margin: 0;
+        border-top: 1px solid #{rgba(#f8f4f0, 0.22)};
+    }
+
+    &__row {
+        display: flex;
+        justify-content: space-between;
+        gap: #{px-to-rem(16)};
+        padding: #{px-to-rem(20)} 0;
+        font-size: #{px-to-rem(16)};
+        border-bottom: 1px solid #{rgba(#f8f4f0, 0.22)};
+
+        dt {
+            flex: 0 0 auto;
+            font-size: #{px-to-rem(11)};
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--arch-muted);
+        }
+
+        dd {
+            min-width: 0;
+            margin: 0;
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        address {
+            font-style: normal;
+            line-height: 1.6;
+        }
+
+        a:hover,
+        a:focus-visible {
+            text-decoration: underline;
+            text-decoration-color: var(--color--apple);
+            text-underline-offset: 4px;
+        }
+    }
+
+    &__outbound {
+        display: inline-flex;
+        align-items: center;
+        gap: #{px-to-rem(8)};
+    }
+
+    // ---------------------------------------------------------------------
+    // The HubSpot form. Embedded with css: '' so HubSpot's own sheet stays
+    // out and these rules are the only ones in play.
+    // ---------------------------------------------------------------------
+    &__form {
+        --arch-muted: #{rgba(#2f292e, 0.72)};
+
+        padding: clamp(#{px-to-rem(28)}, 3vw, #{px-to-rem(40)});
+        color: var(--color--foreground);
+        background-color: var(--color--springwood);
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: #{px-to-rem(20)};
+        }
+
+        fieldset {
+            display: flex;
+            flex-wrap: wrap;
+            gap: #{px-to-rem(20)} #{px-to-rem(32)};
+            max-width: none !important;
+            margin: 0;
+            padding: 0;
+            border: 0;
+
+            > * {
+                flex: 1 1 #{px-to-rem(200)};
+                min-width: 0;
+            }
+        }
+
+        .hs-form-field > label,
+        .hs-form-field > legend {
+            display: block;
+            font-size: #{px-to-rem(11)};
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+        }
+
+        .hs-form-required {
+            margin-left: 2px;
+            color: #b3261e;
+        }
+
+        .input {
+            margin: 0 !important;
+        }
+
+        .hs-input:not([type='checkbox']):not([type='radio']) {
+            width: 100% !important;
+            box-sizing: border-box;
+            padding: #{px-to-rem(12)} 0;
+            font-family: inherit;
+            // 16px or iOS zooms the page on focus.
+            font-size: #{px-to-rem(16)};
+            font-weight: 300;
+            color: var(--color--foreground);
+            background: transparent;
+            border: 0;
+            border-bottom: 1px solid #{rgba(#2f292e, 0.35)};
+            border-radius: 0;
+
+            &:focus {
+                outline: none;
+                border-bottom-color: var(--color--olivegreen);
+            }
+
+            &:focus-visible {
+                outline: 2px solid var(--color--foreground);
+                outline-offset: 3px;
+            }
+        }
+
+        textarea.hs-input {
+            min-height: #{px-to-rem(64)};
+            resize: vertical;
+        }
+
+        .inputs-list {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .hs-form-booleancheckbox-display,
+        .hs-form-checkbox-display {
+            display: flex;
+            align-items: flex-start;
+            gap: #{px-to-rem(12)};
+            font-size: #{px-to-rem(14)};
+            font-weight: 300;
+            letter-spacing: 0;
+            text-transform: none;
+        }
+
+        input[type='checkbox'] {
+            flex: 0 0 #{px-to-rem(18)};
+            width: #{px-to-rem(18)};
+            height: #{px-to-rem(18)};
+            margin: 2px 0 0;
+            accent-color: var(--color--foreground);
+        }
+
+        .hs-richtext,
+        .legal-consent-container {
+            font-size: #{px-to-rem(12)};
+            line-height: 1.6;
+            color: var(--arch-muted);
+
+            p + p {
+                margin-top: #{px-to-rem(8)};
+            }
+
+            a {
+                text-decoration: underline;
+            }
+        }
+
+        .hs-error-msgs {
+            margin: #{px-to-rem(6)} 0 0;
+            padding: 0;
+            list-style: none;
+            font-size: #{px-to-rem(13)};
+            color: #b3261e;
+
+            label {
+                font-size: inherit;
+                font-weight: 300;
+                letter-spacing: 0;
+                text-transform: none;
+            }
+        }
+
+        .hs-button {
+            min-height: #{px-to-rem(48)};
+            padding: 0 #{px-to-rem(28)};
+            font-family: inherit;
+            font-size: #{px-to-rem(12)};
+            font-weight: 700;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--color--springwood);
+            background-color: var(--color--foreground);
+            border: 1px solid var(--color--foreground);
+            border-radius: 0;
+            cursor: pointer;
+            transition:
+                background-color var(--mbh-dur-ui) var(--mbh-ease),
+                color var(--mbh-dur-ui) var(--mbh-ease);
+
+            &:hover,
+            &:focus-visible {
+                color: var(--color--foreground);
+                background-color: transparent;
+            }
+        }
+
+        .submitted-message {
+            font-size: #{px-to-rem(16)};
+            line-height: 1.6;
+        }
+    }
+
+    &__form-heading {
+        margin-bottom: #{px-to-rem(20)} !important;
+        font-size: #{px-to-rem(14)};
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+    }
+}

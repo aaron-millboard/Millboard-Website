@@ -1,0 +1,105 @@
+{
+    "key": "group_architect_resources_block",
+    "title": "Block - Architect Resources",
+    "fields": [
+        {
+            "key": "field_architect_resources_eyebrow",
+            "name": "eyebrow",
+            "label": "Eyebrow",
+            "type": "text"
+        },
+        {
+            "key": "field_architect_resources_heading",
+            "name": "heading",
+            "label": "Heading",
+            "type": "textarea",
+            "rows": 2,
+            "new_lines": ""
+        },
+        {
+            "key": "field_architect_resources_intro",
+            "name": "intro",
+            "label": "Intro",
+            "type": "textarea",
+            "rows": 2,
+            "new_lines": ""
+        },
+        {
+            "key": "field_architect_resources_links",
+            "name": "links",
+            "label": "Links",
+            "type": "repeater",
+            "layout": "block",
+            "button_label": "Add link",
+            "sub_fields": [
+                {
+                    "key": "field_architect_resources_links_label",
+                    "name": "label",
+                    "label": "Label",
+                    "type": "text",
+                    "required": 1
+                },
+                {
+                    "key": "field_architect_resources_links_description",
+                    "name": "description",
+                    "label": "Description",
+                    "type": "text"
+                },
+                {
+                    "key": "field_architect_resources_links_link",
+                    "name": "link",
+                    "label": "Link",
+                    "type": "link",
+                    "return_format": "array",
+                    "required": 1
+                }
+            ]
+        },
+        {
+            "key": "field_architect_resources_samples_eyebrow",
+            "name": "samples_eyebrow",
+            "label": "Samples eyebrow",
+            "type": "text",
+            "default_value": "Free samples"
+        },
+        {
+            "key": "field_architect_resources_samples_heading",
+            "name": "samples_heading",
+            "label": "Samples heading",
+            "type": "text"
+        },
+        {
+            "key": "field_architect_resources_samples_body",
+            "name": "samples_body",
+            "label": "Samples text",
+            "type": "textarea",
+            "rows": 2,
+            "new_lines": ""
+        },
+        {
+            "key": "field_architect_resources_samples_link",
+            "name": "samples_link",
+            "label": "Samples button",
+            "type": "link",
+            "return_format": "array"
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "block",
+                "operator": "==",
+                "value": "acf/architect-resources"
+            }
+        ]
+    ],
+    "menu_order": 0,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "active": true,
+    "show_in_rest": 0,
+    "granola_save_location": 0,
+    "modified": 1797465600
+}

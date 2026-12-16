@@ -1,0 +1,49 @@
+// =============================================================================
+// Architect Media Split
+// =============================================================================
+
+.architect-media-split {
+    padding-block: var(--arch-pad-y);
+
+    // Straight after the statement the two read as one section, so the
+    // statement's own bottom padding is the only gap between them.
+    .architect-statement + & {
+        padding-top: 0;
+    }
+
+    &__inner {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, #{px-to-rem(420)}), 1fr));
+        align-items: center;
+        gap: clamp(#{px-to-rem(40)}, 5vw, #{px-to-rem(64)});
+    }
+
+    &__image {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+        object-position: 45% center;
+
+        @include mq('home-wide') {
+            aspect-ratio: 1 / 1;
+        }
+    }
+
+    &__body {
+        max-width: #{px-to-rem(560)};
+    }
+
+    &__text {
+        margin-top: #{px-to-rem(32)};
+
+        > * + * {
+            margin-top: #{px-to-rem(16)};
+        }
+    }
+
+    &__link {
+        margin-top: #{px-to-rem(40)};
+    }
+}

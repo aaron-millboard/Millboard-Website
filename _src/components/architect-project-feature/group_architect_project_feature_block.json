@@ -1,0 +1,62 @@
+{
+    "key": "group_architect_project_feature_block",
+    "title": "Block - Architect Project Feature",
+    "fields": [
+        {
+            "key": "field_architect_project_feature_image",
+            "name": "image",
+            "label": "Image",
+            "type": "image",
+            "return_format": "array",
+            "preview_size": "medium",
+            "library": "all",
+            "required": 1
+        },
+        {
+            "key": "field_architect_project_feature_heading",
+            "name": "heading",
+            "label": "Heading",
+            "type": "textarea",
+            "rows": 2,
+            "new_lines": ""
+        },
+        {
+            "key": "field_architect_project_feature_label",
+            "name": "label",
+            "label": "Label",
+            "type": "text",
+            "default_value": "Featured project"
+        },
+        {
+            "key": "field_architect_project_feature_project_name",
+            "name": "project_name",
+            "label": "Project name",
+            "type": "text"
+        },
+        {
+            "key": "field_architect_project_feature_link",
+            "name": "link",
+            "label": "Case study link",
+            "type": "link",
+            "return_format": "array"
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "block",
+                "operator": "==",
+                "value": "acf/architect-project-feature"
+            }
+        ]
+    ],
+    "menu_order": 0,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "active": true,
+    "show_in_rest": 0,
+    "granola_save_location": 0,
+    "modified": 1797465600
+}

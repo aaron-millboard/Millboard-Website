@@ -1,0 +1,46 @@
+{
+    "key": "group_architect_statement_block",
+    "title": "Block - Architect Statement",
+    "fields": [
+        {
+            "key": "field_architect_statement_heading",
+            "name": "heading",
+            "label": "Statement",
+            "type": "text",
+            "required": 1
+        },
+        {
+            "key": "field_architect_statement_subheading",
+            "name": "subheading",
+            "label": "Second line",
+            "type": "text",
+            "instructions": "Shown in a lighter tone under the statement."
+        },
+        {
+            "key": "field_architect_statement_body",
+            "name": "body",
+            "label": "Paragraph",
+            "type": "textarea",
+            "rows": 4,
+            "new_lines": ""
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "block",
+                "operator": "==",
+                "value": "acf/architect-statement"
+            }
+        ]
+    ],
+    "menu_order": 0,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "active": true,
+    "show_in_rest": 0,
+    "granola_save_location": 0,
+    "modified": 1797465600
+}
