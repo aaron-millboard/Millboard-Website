@@ -660,8 +660,16 @@ class SampleOrderCheckout
          * exact confusion the row id and the display number have caused before.
          * One extra write, on this path only, and the order is saved moments
          * later regardless.
+         *
+         * ⚠️ AND THEN RE-READ. save() alone is not enough and looks like it is.
+         * The plugin writes the number straight to the database, so the object
+         * in hand still answers with the old id-derived value. Saving without
+         * this line was the first attempt at the fix and it changed nothing:
+         * measured on staging 16 Dec 2026, order 29263 still reported UK-29263
+         * after save() and only read_meta_data(true) turned it into UK-27297.
          */
         $order->save();
+        $order->read_meta_data(true);
 
         $order->set_billing_email(self::synthetic_email($order));
     }
