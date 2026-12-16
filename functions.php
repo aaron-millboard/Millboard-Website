@@ -43,7 +43,6 @@ if (file_exists($autoloader = __DIR__ . '/vendor/autoload.php')) {
 // ----------------------------------------------------
 // WordPress - Optimisation & Other Functionality.
 // ----------------------------------------------------
-\Theme\WordPress\AcfBlockPreviews::init();
 \Theme\Commercial\PartnerProfiles::init();
 \Theme\WordPress\ClientSideMedia::init();
 \Theme\WordPress\YoastMarkButton::init();
