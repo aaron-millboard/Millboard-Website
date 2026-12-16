@@ -32,21 +32,19 @@
             "new_lines": ""
         },
         {
-            "key": "field_newsletter_signup_gravity_form_id",
-            "name": "gravity_form_id",
-            "label": "Gravity Form id",
-            "type": "number",
-            "instructions": "Leave empty to use the site's default newsletter form."
+            "key": "field_newsletter_signup_hubspot_form_id",
+            "name": "hubspot_form_id",
+            "label": "HubSpot form ID",
+            "type": "text",
+            "instructions": "The form GUID from the HubSpot embed code (formId). The form carries its own fields and consent text.",
+            "required": 1
         },
         {
-            "key": "field_newsletter_signup_legal",
-            "name": "legal",
-            "label": "Privacy text",
-            "type": "wysiwyg",
-            "tabs": "all",
-            "toolbar": "basic",
-            "media_upload": 0,
-            "instructions": "Shown under the form."
+            "key": "field_newsletter_signup_submit_label",
+            "name": "submit_label",
+            "label": "Button label",
+            "type": "text",
+            "instructions": "Optional. Replaces the button text set in HubSpot."
         }
     ],
     "location": [

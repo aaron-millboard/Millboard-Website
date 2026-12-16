@@ -77,7 +77,7 @@ $outbound = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke=
         </div>
 
         <?php if ($args['hubspot_form_id']) { ?>
-            <div class="architect-contact__form mbh-reveal">
+            <div class="architect-contact__form arch-hsform mbh-reveal">
                 <?php if (!empty($args['form_heading'])) { ?>
                     <p class="architect-contact__form-heading"><?= esc_html($args['form_heading']); ?></p>
                 <?php } ?>

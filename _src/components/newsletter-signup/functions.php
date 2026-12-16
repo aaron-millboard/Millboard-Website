@@ -9,18 +9,17 @@ function filter_args(array $args): ?array
         'eyebrow' => null,
         'heading' => null,
         'body' => null,
-        'gravity_form_id' => null,
-        'legal' => null,
+        'hubspot_form_id' => null,
+        'submit_label' => null,
         'classes' => [],
     ], $args);
 
-    // Same fallback as home-newsletter and email-subscription, so the site has
-    // one answer to "which form is the newsletter".
-    if (empty($args['gravity_form_id'])) {
-        $args['gravity_form_id'] = \get_field('gravity_form_id', 'options') ?: null;
+    // A HubSpot form id is a GUID; anything else would be written into the script.
+    if (!preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', (string) $args['hubspot_form_id'])) {
+        $args['hubspot_form_id'] = null;
     }
 
-    if (empty($args['gravity_form_id']) && empty($args['heading'])) {
+    if (empty($args['hubspot_form_id']) && empty($args['heading'])) {
         return null;
     }
 
