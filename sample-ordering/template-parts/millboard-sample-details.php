@@ -240,6 +240,34 @@ $mb_select = static function ( string $key, array $options, bool $required = fal
 				$mb_row( 'customer_first_name', __( 'First name', 'granola' ), 'first', $mb_input( 'customer_first_name', true ), true );
 				$mb_row( 'customer_last_name', __( 'Last name', 'granola' ), 'last', $mb_input( 'customer_last_name', true ), true );
 
+				/*
+				 * Asked BEFORE the email box, and answered "No" by default.
+				 *
+				 * The default is the point. Entering your own address here
+				 * overwrites your own HubSpot contact with the customer's
+				 * name, because feed #8165 matches the contact on it. Making
+				 * the box appear only on request breaks that habit without
+				 * refusing anybody anything.
+				 *
+				 * Answer "No" and the order is given a synthetic address of
+				 * its own, so the contact and the lead are still created.
+				 */
+				$mb_row(
+					Checkout::KNOW_EMAIL_FIELD,
+					__( 'Do you know the customer’s email address?', 'granola' ),
+					'wide',
+					$mb_select(
+						Checkout::KNOW_EMAIL_FIELD,
+						array(
+							'No'  => __( 'No', 'granola' ),
+							'Yes' => __( 'Yes', 'granola' ),
+						),
+						true
+					),
+					true,
+					__( 'Answer No and we will still create their record. Never use your own address.', 'granola' )
+				);
+
 				// The customer's own address, not the rep's. This is the key
 				// HubSpot matches the contact on, so without it the order is
 				// filed against whoever happened to be logged in.
@@ -300,6 +328,44 @@ $mb_select = static function ( string $key, array $options, bool $required = fal
 						__( 'Please select', 'granola' )
 					),
 					true
+				);
+
+				/*
+				 * Show the email box only on "Yes", and carry `required` with
+				 * it: a hidden required control blocks submission in every
+				 * browser and cannot be focused to say why.
+				 *
+				 * ⚠️ FAILS SAFE. With no JavaScript the box stays visible and
+				 * required, which is exactly how the form behaved before this
+				 * change. The server decides either way -- missing_required()
+				 * ignores the box unless the answer is Yes.
+				 */
+				wp_print_inline_script_tag(
+					'(function () {
+	var ask = document.getElementById(' . wp_json_encode( Checkout::KNOW_EMAIL_FIELD ) . ');
+	var row = document.getElementById("customer_email_field");
+	var box = document.getElementById("customer_email");
+
+	if (!ask || !row || !box) {
+		return;
+	}
+
+	function sync() {
+		var knows = "Yes" === ask.value;
+
+		row.style.display = knows ? "" : "none";
+		box.required = knows;
+		box.setAttribute("aria-required", knows ? "true" : "false");
+
+		if (!knows) {
+			box.value = "";
+			box.setCustomValidity("");
+		}
+	}
+
+	ask.addEventListener("change", sync);
+	sync();
+}());'
 				);
 
 				if ( $mb_staff ) {

@@ -117,6 +117,87 @@ class SampleOrderCheckout
     ];
 
     /**
+     * Mail providers whose domain must NEVER be blocked wholesale.
+     *
+     * The own-domain rule stops a partner entering a colleague's address by
+     * refusing their whole company domain. That is right for a company domain
+     * and catastrophic for a free one: 97 of 1056 partner accounts are on a
+     * free provider, 45 of them on gmail.com, and most UK homeowners are too.
+     * Blocking gmail.com for a gmail-based partner would reject the majority
+     * of their genuine customers.
+     *
+     * So on these domains only the partner's EXACT address is refused.
+     * Checked on production, 16 Dec 2026: no current sample orderer is on one,
+     * so this is insurance rather than an active case.
+     */
+    public const FREE_EMAIL_DOMAINS = [
+        'aol.com',
+        'btinternet.com',
+        'gmail.com',
+        'googlemail.com',
+        'hotmail.co.uk',
+        'hotmail.com',
+        'icloud.com',
+        'live.co.uk',
+        'live.com',
+        'mac.com',
+        'me.com',
+        'msn.com',
+        'outlook.com',
+        'sky.com',
+        'talktalk.net',
+        'virginmedia.com',
+        'yahoo.co.uk',
+        'yahoo.com',
+    ];
+
+    /**
+     * "Do you know the customer's email address?" -- the answer that reveals
+     * the email box. Anything else hides it and writes a synthetic address.
+     *
+     * Default NO, deliberately. The default does most of the work here: the
+     * person has to choose to enter an address before they can type one, so
+     * the habit of filling the box with their own is broken without refusing
+     * anybody anything.
+     */
+    public const KNOW_EMAIL_FIELD = 'know_email';
+
+    /**
+     * Turns the own-domain rule off without a deploy.
+     *
+     * This is the only part of the change that REFUSES input which works
+     * today, so it is the only part that can stop a genuine order over a
+     * holiday. One command rather than a release:
+     *
+     *   wp option update millboard_sample_block_own_domain 0 --url=...
+     */
+    public const OPTION_BLOCK_OWN_DOMAIN = 'millboard_sample_block_own_domain';
+
+    /**
+     * Stand-in address for an order placed without a customer email.
+     *
+     * IT already write dhl-samples-noreply@millboard.com into SAP's
+     * U_EndEmail from the old BPA CSV import, because DHL requires an address
+     * on every order. That import is NOT in the website's path (last used
+     * 13 Oct 2026; website orders reach SAP through Saltbox instead), so the
+     * fallback has to live here. Confirmed with IT, 16 Dec 2026.
+     *
+     * ⚠️ THE ORDER REFERENCE IS NOT DECORATION. CRM Perks feed #8165 upserts
+     * the HubSpot contact on the address, so ONE shared value would merge
+     * every no-email order onto a single contact -- the bug this change exists
+     * to stop, wearing a different hat. a@a.com on four live orders is that
+     * failure already happening. It must be unique per order.
+     *
+     * Plus-addressing confirmed by IT: seven live website orders this year
+     * carry one, they reached SAP through Saltbox intact and six shipped with
+     * DHL tracking numbers. Exchange delivers them and U_EndEmail holds 100
+     * characters.
+     */
+    public const SYNTHETIC_EMAIL_BASE = 'dhl-samples-noreply';
+
+    public const SYNTHETIC_EMAIL_DOMAIN = 'millboard.com';
+
+    /**
      * Shortest and longest run of digits a real number can be.
      *
      * 15 is E.164's hard ceiling for an international number. 9 is the
@@ -551,11 +632,46 @@ class SampleOrderCheckout
          * meta by apply_meta(). Order mail is redirected back to the rep by
          * mail_customer_and_rep() rather than by misfiling the address.
          */
-        $email = \sanitize_email($p['customer_email'] ?? '');
+        $email = self::knows_email($p) ? \sanitize_email($p['customer_email'] ?? '') : '';
 
-        if ($email && \is_email($email)) {
+        if ($email && \is_email($email) && !self::is_own_address($email)) {
             $order->set_billing_email($email);
+
+            return;
         }
+
+        /*
+         * No usable customer address, so the order carries a stand-in rather
+         * than nothing. Blank is not an option: feed #8165 keys the contact
+         * on this field, so an empty one means no contact and no lead at all,
+         * and SAP still has to give DHL something. See synthetic_email().
+         */
+        /*
+         * ⚠️ SAVE FIRST, OR THE ADDRESS CARRIES THE WRONG NUMBER.
+         *
+         * Alg WC Custom Order Numbers assigns the display number on the first
+         * save(). Before that get_order_number() does not fail -- it returns a
+         * perfectly well formed and WRONG value built from the row id. Measured
+         * on staging 16 Dec 2026: an order created at row 29259 reported itself
+         * as UK-29259 here and was UK-27293 by the time it was placed.
+         *
+         * That would be worse than useless. Anyone reading UK-29259 off a
+         * HubSpot contact would look it up and find a different real order, the
+         * exact confusion the row id and the display number have caused before.
+         * One extra write, on this path only, and the order is saved moments
+         * later regardless.
+         *
+         * ⚠️ AND THEN RE-READ. save() alone is not enough and looks like it is.
+         * The plugin writes the number straight to the database, so the object
+         * in hand still answers with the old id-derived value. Saving without
+         * this line was the first attempt at the fix and it changed nothing:
+         * measured on staging 16 Dec 2026, order 29263 still reported UK-29263
+         * after save() and only read_meta_data(true) turned it into UK-27297.
+         */
+        $order->save();
+        $order->read_meta_data(true);
+
+        $order->set_billing_email(self::synthetic_email($order));
     }
 
     /**
@@ -638,6 +754,15 @@ class SampleOrderCheckout
         }
 
         $to = \array_filter(\array_map('trim', \explode(',', (string) $recipient)));
+
+        /*
+         * ⚠️ A synthetic address exists to key the CRM record. It is on our
+         * own domain, so mailing it would send a customer's "your samples are
+         * on the way" to Millboard rather than bouncing somewhere harmless.
+         * Strip it and the rep below becomes the only recipient, which is the
+         * right outcome: they are the one who can pass the news on.
+         */
+        $to = \array_filter($to, static fn (string $a): bool => !self::is_synthetic_email($a));
 
         // A rep ordering samples for themselves would otherwise be sent two
         // copies of the same email.
@@ -836,9 +961,9 @@ class SampleOrderCheckout
     {
         $required = [
             'follow_up' => \__('Does this customer require a follow-up from Millboard?', 'granola'),
+            self::KNOW_EMAIL_FIELD => \__('Whether you know the customer’s email address', 'granola'),
             'customer_first_name' => \__('Customer first name', 'granola'),
             'customer_last_name' => \__('Customer last name', 'granola'),
-            'customer_email' => \__('Customer email address', 'granola'),
             'billing_address_1' => \__('Address', 'granola'),
             'billing_postcode' => \__('Postcode', 'granola'),
             'billing_phone' => \__('Customer phone number', 'granola'),
@@ -881,6 +1006,16 @@ class SampleOrderCheckout
             $required[ConsentFields::CONSENT_FIELD] = \__('Whether the customer agreed to be contacted', 'granola');
         }
 
+        /*
+         * Required only when they said they have it. Said no, and the order
+         * carries a synthetic address instead -- see synthetic_email(). The
+         * browser is told the same thing by the toggle in the form template,
+         * but this is what a forged or scripted post meets.
+         */
+        if (self::knows_email($p)) {
+            $required['customer_email'] = \__('Customer email address', 'granola');
+        }
+
         $missing = [];
 
         foreach ($required as $key => $label) {
@@ -892,12 +1027,26 @@ class SampleOrderCheckout
         // A malformed address is as useless as a missing one: it is the key
         // HubSpot matches the contact on, so a typo silently creates a junk
         // contact rather than failing.
-        $email = \trim((string) ($p['customer_email'] ?? ''));
+        /*
+         * Said they do not have it, so whatever is in the box is ignored
+         * rather than judged. Without this, a value left behind by the
+         * browser after the answer changed could fail validation on a field
+         * the person can no longer see.
+         */
+        $email = self::knows_email($p) ? \trim((string) ($p['customer_email'] ?? '')) : '';
 
         if ('' !== $email && !self::is_customer_email($email)) {
             $missing[] = self::is_internal_email($email)
                 ? \__('Customer email address (use the customer’s own address, not a Millboard one)', 'granola')
                 : \__('Customer email address (that address is not valid)', 'granola');
+        } elseif ('' !== $email && self::is_own_address($email)) {
+            /*
+             * The whole point of the change. Entering your own address here
+             * overwrites YOUR HubSpot contact with the customer's name,
+             * because feed #8165 matches on it. Answer "No" instead and the
+             * order gets a synthetic address of its own.
+             */
+            $missing[] = \__('Customer email address (use the customer’s own address, not yours or a colleague’s — answer No above if you do not have it)', 'granola');
         }
 
         // "." passed this for as long as the form has existed, because the
@@ -941,6 +1090,141 @@ class SampleOrderCheckout
             self::internal_email_domains(),
             true
         );
+    }
+
+    /**
+     * Did the person say they have the customer's address?
+     *
+     * @param array<string,string> $p
+     */
+    public static function knows_email(array $p): bool
+    {
+        return 'Yes' === \trim((string) ($p[self::KNOW_EMAIL_FIELD] ?? ''));
+    }
+
+    /**
+     * The domain to refuse for THIS person, or '' when there is none.
+     *
+     * Returns '' for a free provider: see FREE_EMAIL_DOMAINS. Their exact
+     * address is still refused by is_own_address(), which is the case that
+     * actually happens.
+     */
+    public static function own_blocked_domain(?int $user_id = null): string
+    {
+        $on = (bool) \get_option(self::OPTION_BLOCK_OWN_DOMAIN, true);
+
+        if (!\apply_filters('mb_sof_block_own_domain', $on, $user_id)) {
+            return '';
+        }
+
+        $user = \get_userdata($user_id ?? \get_current_user_id());
+
+        if (!$user || !$user->user_email) {
+            return '';
+        }
+
+        $at = \strrpos((string) $user->user_email, '@');
+
+        if (false === $at) {
+            return '';
+        }
+
+        $domain = \strtolower(\substr((string) $user->user_email, $at + 1));
+
+        if (\in_array($domain, self::FREE_EMAIL_DOMAINS, true)) {
+            return '';
+        }
+
+        // Already covered, with its own clearer message.
+        if (\in_array($domain, self::internal_email_domains(), true)) {
+            return '';
+        }
+
+        return $domain;
+    }
+
+    /**
+     * Is this the person's own address, or a colleague's at the same company?
+     *
+     * Two orders made this necessary: a distributor on 25 Nov 2026 and an
+     * installer on 4 Dec 2026, both entering their own address. The staff
+     * half of the same problem was closed on 25 Nov by the internal domain
+     * list; this is the partner half.
+     */
+    public static function is_own_address(string $email, ?int $user_id = null): bool
+    {
+        $email = \strtolower(\trim($email));
+
+        if ('' === $email) {
+            return false;
+        }
+
+        $user = \get_userdata($user_id ?? \get_current_user_id());
+
+        // The exact address, always -- free provider or not.
+        if ($user && $user->user_email && 0 === \strcasecmp($email, (string) $user->user_email)) {
+            return true;
+        }
+
+        $blocked = self::own_blocked_domain($user_id);
+
+        if ('' === $blocked) {
+            return false;
+        }
+
+        $at = \strrpos($email, '@');
+
+        return false !== $at && \strtolower(\substr($email, $at + 1)) === $blocked;
+    }
+
+    /**
+     * A deliverable-looking address that belongs to no one, unique per order.
+     *
+     * Built from the DISPLAY number (UK-35511), not the row id, because that
+     * is what everybody quotes and what makes the HubSpot record traceable
+     * back to an order. The id is the fallback for the theoretical case where
+     * the number plugin has not assigned one yet.
+     */
+    public static function synthetic_email(\WC_Order $order): string
+    {
+        $ref = \strtolower((string) $order->get_order_number());
+        $ref = \trim((string) \preg_replace('/[^a-z0-9]+/', '-', $ref), '-');
+
+        if ('' === $ref) {
+            $ref = (string) $order->get_id();
+        }
+
+        return self::SYNTHETIC_EMAIL_BASE . '+' . $ref . '@' . self::SYNTHETIC_EMAIL_DOMAIN;
+    }
+
+    /**
+     * Is this one of ours rather than a person?
+     *
+     * Matched on the local part before the +, so it still recognises IT's own
+     * un-suffixed dhl-samples-noreply@millboard.com if one ever arrives from
+     * the other direction.
+     */
+    public static function is_synthetic_email(string $email): bool
+    {
+        $email = \strtolower(\trim($email));
+        $at = \strrpos($email, '@');
+
+        if (false === $at) {
+            return false;
+        }
+
+        if (\strtolower(self::SYNTHETIC_EMAIL_DOMAIN) !== \substr($email, $at + 1)) {
+            return false;
+        }
+
+        $local = \substr($email, 0, $at);
+        $plus = \strpos($local, '+');
+
+        if (false !== $plus) {
+            $local = \substr($local, 0, $plus);
+        }
+
+        return self::SYNTHETIC_EMAIL_BASE === $local;
     }
 
     /**
@@ -1011,7 +1295,15 @@ class SampleOrderCheckout
     public static function email_pattern(): string
     {
         $syntax = '[^@\s]+@[^@\s]+\.[A-Za-z]{2,}';
+
+        // The person's own company domain too, so the browser refuses a
+        // colleague's address before the basket is lost, not after.
         $domains = self::internal_email_domains();
+        $own = self::own_blocked_domain();
+
+        if ('' !== $own) {
+            $domains[] = $own;
+        }
 
         if (!$domains) {
             return $syntax;
