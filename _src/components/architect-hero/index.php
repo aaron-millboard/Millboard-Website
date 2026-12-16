@@ -15,10 +15,11 @@
 
     <div class="architect-hero__content arch__wrap">
         <?php if (!empty($args['eyebrow'])) { ?>
-            <p class="arch-eyebrow"><?= esc_html($args['eyebrow']); ?></p>
+            <h1 class="arch-eyebrow architect-hero__h1"><?= esc_html($args['eyebrow']); ?></h1>
         <?php } ?>
 
-        <h1 class="architect-hero__heading"><?= esc_html($args['heading']); ?></h1>
+        <?php $tag = empty($args['eyebrow']) ? 'h1' : 'p'; // The eyebrow carries the search phrase, so it is the h1 when set. ?>
+        <<?= $tag; ?> class="architect-hero__heading"><?= esc_html($args['heading']); ?></<?= $tag; ?>>
 
         <div class="architect-hero__row">
             <?php if (!empty($args['strapline'])) { ?>

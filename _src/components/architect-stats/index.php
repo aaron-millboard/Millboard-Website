@@ -19,7 +19,7 @@
                 <div class="architect-stats__item mbh-reveal">
                     <p class="architect-stats__figure">
                         <span class="visually-hidden"><?= esc_html($stat['display'] . $stat['suffix']); ?></span>
-                        <span aria-hidden="true"><span class="architect-stats__num" data-count-to="<?= esc_attr($stat['value']); ?>"><?= esc_html($stat['display']); ?></span><?= $stat['suffix'] !== '' ? '<span class="architect-stats__suffix">' . esc_html($stat['suffix']) . '</span>' : ''; ?></span>
+                        <span aria-hidden="true"><span class="architect-stats__num" <?= $stat['plain'] ? '' : 'data-count-to="' . esc_attr($stat['value']) . '"'; ?>><?= esc_html($stat['display']); ?></span><?= $stat['suffix'] !== '' ? '<span class="architect-stats__suffix">' . esc_html($stat['suffix']) . '</span>' : ''; ?></span>
                     </p>
 
                     <?php if (!empty($stat['label'])) { ?>

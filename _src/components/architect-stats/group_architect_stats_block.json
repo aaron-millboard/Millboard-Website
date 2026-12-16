@@ -43,6 +43,14 @@
                     "instructions": "e.g. YR or +"
                 },
                 {
+                    "key": "field_architect_stats_stats_plain",
+                    "name": "plain",
+                    "label": "Plain figure",
+                    "type": "true_false",
+                    "ui": 1,
+                    "instructions": "For a year: shown as written, no thousands comma and no count-up."
+                },
+                {
                     "key": "field_architect_stats_stats_label",
                     "name": "label",
                     "label": "Label",
