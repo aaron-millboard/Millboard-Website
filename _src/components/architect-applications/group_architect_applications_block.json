@@ -56,6 +56,21 @@
                     "type": "link",
                     "return_format": "array",
                     "required": 1
+                },
+                {
+                    "key": "field_architect_applications_tiles_gallery_category",
+                    "name": "gallery_category",
+                    "label": "Gallery filter",
+                    "type": "taxonomy",
+                    "taxonomy": "image_category",
+                    "field_type": "select",
+                    "allow_null": 1,
+                    "add_term": 0,
+                    "save_terms": 0,
+                    "load_terms": 0,
+                    "return_format": "object",
+                    "multiple": 0,
+                    "instructions": "Optional. When the link goes to the inspiration gallery, it opens with this image category already selected (no URL parameter)."
                 }
             ],
             "min": 1,

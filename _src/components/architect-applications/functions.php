@@ -21,6 +21,7 @@ function filter_args(array $args): ?array
     $args['classes'] = array_merge(['architect-applications', 'arch', 'wp-block'], $args['classes']);
 
     foreach ($args['tiles'] as &$tile) {
+        $tile['gallery_category'] ??= null;
         $tile['image']['size'] = 'large';
         $tile['image']['sizes'] = '(max-width: 1099px) 50vw, 25vw';
         $tile['image']['classes'] = ['architect-applications__image'];
