@@ -37,110 +37,14 @@
         max-width: #{px-to-rem(440)};
     }
 
-    &__legal {
-        font-size: #{px-to-rem(12)};
-        line-height: 1.6;
-        color: var(--arch-muted);
-
-        p + p {
-            margin-top: #{px-to-rem(8)};
-        }
-
-        a {
-            text-decoration: underline;
-        }
+    // Field styles come from .arch-hsform; HubSpot groups fields in fieldsets.
+    &__form form {
+        display: flex;
+        flex-direction: column;
+        gap: #{px-to-rem(24)};
     }
 
-    // The Gravity Form, in the page's underlined style.
-    &__form {
-        .gform_wrapper {
-            margin: 0;
-        }
-
-        .gform_fields {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(min(100%, #{px-to-rem(180)}), 1fr));
-            gap: #{px-to-rem(24)} #{px-to-rem(32)};
-        }
-
-        .gfield--type-email {
-            grid-column: 1 / -1;
-        }
-
-        .gfield_label {
-            display: block;
-            margin-bottom: #{px-to-rem(4)};
-            font-size: #{px-to-rem(11)};
-            font-weight: 700;
-            letter-spacing: 0.16em;
-            text-transform: uppercase;
-        }
-
-        .gfield_required {
-            display: none;
-        }
-
-        input[type='text'],
-        input[type='email'] {
-            width: 100%;
-            box-sizing: border-box;
-            padding: #{px-to-rem(12)} 0;
-            font-family: inherit;
-            font-size: #{px-to-rem(16)};
-            font-weight: 300;
-            color: var(--color--foreground);
-            background-color: transparent;
-            border: 0;
-            border-bottom: 1px solid #{rgba(#2f292e, 0.35)};
-            border-radius: 0;
-
-            &:focus {
-                outline: none;
-                border-bottom-color: var(--color--olivegreen);
-            }
-
-            &:focus-visible {
-                outline: 2px solid var(--color--foreground);
-                outline-offset: 3px;
-            }
-        }
-
-        .gform_footer {
-            margin-top: #{px-to-rem(24)};
-            padding: 0;
-        }
-
-        .gform_button,
-        button[type='submit'],
-        input[type='submit'] {
-            min-height: #{px-to-rem(48)};
-            padding: 0 #{px-to-rem(28)};
-            font-family: inherit;
-            font-size: #{px-to-rem(12)};
-            font-weight: 700;
-            letter-spacing: 0.2em;
-            text-transform: uppercase;
-            color: var(--color--springwood);
-            background-color: var(--color--foreground);
-            border: 1px solid var(--color--foreground);
-            border-radius: 0;
-            cursor: pointer;
-
-            &:hover,
-            &:focus-visible {
-                color: var(--color--foreground);
-                background-color: transparent;
-            }
-        }
-
-        .gfield_validation_message,
-        .validation_message {
-            margin-top: #{px-to-rem(8)};
-            padding: 0;
-            font-size: #{px-to-rem(13)};
-            color: #b3261e;
-            background: none;
-            border: 0;
-        }
+    &__form .hs_submit {
+        margin-top: #{px-to-rem(8)};
     }
 }
