@@ -91,6 +91,13 @@
             "label": "HubSpot form id",
             "type": "text",
             "instructions": "The form GUID from HubSpot (portal 26853518, EU region). Its fields, consent text and follow-up all live in HubSpot."
+        },
+        {
+            "key": "field_architect_contact_submit_label",
+            "name": "submit_label",
+            "label": "Button label",
+            "type": "text",
+            "instructions": "Optional. Replaces the button text set in HubSpot."
         }
     ],
     "location": [

@@ -141,10 +141,25 @@
         color: var(--color--foreground);
         background-color: var(--color--springwood);
 
+        // One column on a phone; from 720px the short fields pair up and
+        // everything else takes the full width.
         form {
-            display: flex;
-            flex-direction: column;
-            gap: #{px-to-rem(20)};
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: #{px-to-rem(20)} #{px-to-rem(32)};
+
+            @include mq('home-compact') {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            > * {
+                grid-column: 1 / -1;
+            }
+
+            > .hs-fieldtype-text,
+            > .hs-fieldtype-phonenumber {
+                grid-column: auto;
+            }
         }
 
         fieldset {
@@ -162,8 +177,7 @@
             }
         }
 
-        .hs-form-field > label,
-        .hs-form-field > legend {
+        .hs-form-field > label {
             display: block;
             font-size: #{px-to-rem(11)};
             font-weight: 700;
@@ -236,6 +250,7 @@
         }
 
         .hs-richtext,
+        .hs-field-desc,
         .legal-consent-container {
             font-size: #{px-to-rem(12)};
             line-height: 1.6;
@@ -248,6 +263,11 @@
             a {
                 text-decoration: underline;
             }
+        }
+
+        legend.hs-field-desc {
+            margin-bottom: #{px-to-rem(12)};
+            padding: 0;
         }
 
         .hs-error-msgs {

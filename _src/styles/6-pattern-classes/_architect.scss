@@ -24,9 +24,11 @@
         color: var(--color--springwood);
     }
 
-    p {
-        margin: 0;
-    }
+}
+
+// Zero specificity, so any class in these blocks can set its own margin.
+:where(.arch) p {
+    margin: 0;
 }
 
 .arch__wrap {
@@ -61,10 +63,11 @@
 
 .arch-heading {
     margin: 0;
-    font-size: clamp(#{px-to-rem(28)}, 3.4vw, #{px-to-rem(48)});
+    // The design system's section heading: 40px, tracked wide.
+    font-size: clamp(#{px-to-rem(26)}, 2.8vw, #{px-to-rem(40)});
     font-weight: 300;
     line-height: 1.15;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.18em;
     text-transform: uppercase;
     color: inherit;
     overflow-wrap: break-word;
@@ -152,5 +155,15 @@
 
     @media (prefers-reduced-motion: reduce) {
         transition: none;
+    }
+}
+
+// The theme sizes bare svgs to their container, which stretched these icons to
+// the full width of a tile. They keep the size they are drawn at.
+@each $size in 16, 18, 20, 28 {
+    .arch svg[width='#{$size}'] {
+        flex: 0 0 auto;
+        width: #{px-to-rem($size)};
+        height: #{px-to-rem($size)};
     }
 }

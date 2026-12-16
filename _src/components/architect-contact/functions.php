@@ -18,6 +18,7 @@ function filter_args(array $args): ?array
         'address' => null,
         'form_heading' => null,
         'hubspot_form_id' => null,
+        'submit_label' => null,
         'classes' => [],
     ], $args);
 

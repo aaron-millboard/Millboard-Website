@@ -90,7 +90,21 @@ $outbound = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke=
                         portalId: '26853518',
                         formId: '<?= esc_js($args['hubspot_form_id']); ?>',
                         target: '#architect-contact-form-<?= esc_js($args['hubspot_form_id']); ?>',
-                        css: ''
+                        css: '',
+                        <?php if (!empty($args['submit_label'])) { ?>
+                            submitText: '<?= esc_js($args['submit_label']); ?>',
+                        <?php } ?>
+                        onFormReady: function () {
+                            // Keep email beside phone, above the message box, by moving
+                            // the field itself so the tab order matches what is seen.
+                            var form = document.querySelector('#architect-contact-form-<?= esc_js($args['hubspot_form_id']); ?> form');
+                            var email = form && form.querySelector('.hs_email');
+                            var message = form && form.querySelector('.hs-fieldtype-textarea');
+
+                            if (email && message && (message.compareDocumentPosition(email) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+                                message.parentNode.insertBefore(email, message);
+                            }
+                        }
                     });
                 </script>
             </div>
