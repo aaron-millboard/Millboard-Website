@@ -21,7 +21,8 @@ function filter_args(array $args): ?array
 
     foreach ($args['stats'] as &$stat) {
         $stat['value'] = (int) $stat['value'];
-        $stat['display'] = \number_format_i18n($stat['value']);
+        $stat['plain'] = !empty($stat['plain']);
+        $stat['display'] = $stat['plain'] ? (string) $stat['value'] : \number_format_i18n($stat['value']);
         $suffix = trim((string) ($stat['suffix'] ?? ''));
         // A word suffix (YR) sits a space away from the figure; a sign (+) does not.
         $stat['suffix'] = preg_match('/^\p{L}/u', $suffix) ? ' ' . $suffix : $suffix;
