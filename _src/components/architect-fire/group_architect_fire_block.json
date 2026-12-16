@@ -1,0 +1,96 @@
+{
+    "key": "group_architect_fire_block",
+    "title": "Block - Architect Fire",
+    "fields": [
+        {
+            "key": "field_architect_fire_eyebrow",
+            "name": "eyebrow",
+            "label": "Eyebrow",
+            "type": "text"
+        },
+        {
+            "key": "field_architect_fire_heading",
+            "name": "heading",
+            "label": "Heading",
+            "type": "textarea",
+            "rows": 2,
+            "new_lines": ""
+        },
+        {
+            "key": "field_architect_fire_body",
+            "name": "body",
+            "label": "Guidance",
+            "type": "wysiwyg",
+            "tabs": "visual",
+            "toolbar": "basic",
+            "media_upload": 0,
+            "instructions": "Fire wording must be signed off by Technical before it goes live."
+        },
+        {
+            "key": "field_architect_fire_classifications",
+            "name": "classifications",
+            "label": "Classifications",
+            "type": "repeater",
+            "layout": "block",
+            "button_label": "Add classification",
+            "sub_fields": [
+                {
+                    "key": "field_architect_fire_classifications_classification",
+                    "name": "classification",
+                    "label": "Classification",
+                    "type": "text",
+                    "required": 1,
+                    "instructions": "Exactly as the report states it, e.g. D-s3, d0"
+                },
+                {
+                    "key": "field_architect_fire_classifications_product",
+                    "name": "product",
+                    "label": "Product",
+                    "type": "text",
+                    "required": 1
+                },
+                {
+                    "key": "field_architect_fire_classifications_report",
+                    "name": "report",
+                    "label": "Report",
+                    "type": "textarea",
+                    "rows": 2,
+                    "new_lines": "br"
+                }
+            ]
+        },
+        {
+            "key": "field_architect_fire_note",
+            "name": "note",
+            "label": "Tested build-ups",
+            "type": "textarea",
+            "rows": 3,
+            "new_lines": ""
+        },
+        {
+            "key": "field_architect_fire_link",
+            "name": "link",
+            "label": "Button",
+            "type": "link",
+            "return_format": "array"
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "block",
+                "operator": "==",
+                "value": "acf/architect-fire"
+            }
+        ]
+    ],
+    "menu_order": 0,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "active": true,
+    "show_in_rest": 0,
+    "granola_save_location": 0,
+    "modified": 1797465600
+}

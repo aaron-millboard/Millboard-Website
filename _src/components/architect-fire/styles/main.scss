@@ -1,0 +1,103 @@
+// =============================================================================
+// Architect Fire
+// =============================================================================
+
+.architect-fire {
+    padding-block: var(--arch-pad-y);
+    background-color: var(--color--foreground);
+
+    &__head {
+        display: grid;
+        gap: #{px-to-rem(32)};
+        margin-bottom: clamp(#{px-to-rem(40)}, 5vw, #{px-to-rem(72)});
+
+        @include mq('home-wide') {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: #{px-to-rem(80)};
+            align-items: end;
+        }
+    }
+
+    &__body {
+        font-size: #{px-to-rem(16)};
+        line-height: 1.75;
+        color: var(--arch-muted);
+
+        p + p {
+            margin-top: #{px-to-rem(16)};
+        }
+
+        a {
+            color: inherit;
+            text-decoration: underline;
+            text-decoration-color: var(--color--apple);
+            text-underline-offset: 4px;
+        }
+    }
+
+    &__grid {
+        display: grid;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        border-top: 1px solid #{rgba(#f8f4f0, 0.3)};
+
+        @include mq('home-wide') {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+
+    &__item {
+        padding: #{px-to-rem(28)} 0;
+        border-bottom: 1px solid #{rgba(#f8f4f0, 0.18)};
+
+        @include mq('home-wide') {
+            padding: #{px-to-rem(40)} #{px-to-rem(32)} #{px-to-rem(36)};
+            border-bottom: 0;
+            border-left: 1px solid #{rgba(#f8f4f0, 0.18)};
+
+            &:first-child {
+                padding-left: 0;
+                border-left: 0;
+            }
+        }
+    }
+
+    &__class {
+        margin-bottom: #{px-to-rem(20)} !important;
+        font-size: clamp(#{px-to-rem(44)}, 4.6vw, #{px-to-rem(68)});
+        line-height: 1;
+        letter-spacing: 0.04em;
+        white-space: nowrap;
+    }
+
+    &__product {
+        font-size: #{px-to-rem(12)};
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+    }
+
+    &__report {
+        margin-top: #{px-to-rem(10)} !important;
+        font-size: #{px-to-rem(13)};
+        line-height: 1.6;
+        color: #b8b1aa;
+    }
+
+    &__foot {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: #{px-to-rem(24)} #{px-to-rem(64)};
+        margin-top: clamp(#{px-to-rem(32)}, 4vw, #{px-to-rem(48)});
+    }
+
+    &__note {
+        max-width: #{px-to-rem(820)};
+        font-size: #{px-to-rem(13)};
+        line-height: 1.7;
+        color: #b8b1aa;
+    }
+}

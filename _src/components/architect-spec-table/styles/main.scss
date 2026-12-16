@@ -1,0 +1,91 @@
+// =============================================================================
+// Architect Spec Table
+// =============================================================================
+
+.architect-spec-table {
+    padding-block: var(--arch-pad-y);
+
+    &__layout {
+        display: grid;
+        gap: #{px-to-rem(40)};
+
+        @include mq('home-wide') {
+            grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+            gap: #{px-to-rem(80)};
+        }
+    }
+
+    &__intro {
+        max-width: #{px-to-rem(380)};
+        margin-top: #{px-to-rem(28)} !important;
+    }
+
+    &__link {
+        display: inline-block;
+        margin-top: #{px-to-rem(24)};
+        font-size: #{px-to-rem(12)};
+        font-weight: 700;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        text-decoration: underline !important;
+        text-decoration-color: var(--color--olivegreen) !important;
+        text-underline-offset: 4px;
+    }
+
+    &__scroll {
+        overflow-x: auto;
+
+        &:focus-visible {
+            outline: 2px solid currentColor;
+            outline-offset: 4px;
+        }
+    }
+
+    &__table {
+        width: 100%;
+        min-width: #{px-to-rem(520)};
+        margin: 0;
+        border-collapse: collapse;
+        table-layout: fixed;
+
+        th,
+        td {
+            padding: #{px-to-rem(22)} #{px-to-rem(16)} #{px-to-rem(22)} 0;
+            text-align: left;
+            vertical-align: top;
+            border: 0;
+            border-bottom: 1px solid #{rgba(#2f292e, 0.18)};
+            background: none;
+        }
+
+        thead th,
+        thead td {
+            padding-top: 0;
+            padding-bottom: #{px-to-rem(20)};
+            border-bottom-color: var(--color--foreground);
+        }
+
+        th {
+            font-size: #{px-to-rem(12)};
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+        }
+
+        tbody th {
+            color: var(--arch-muted);
+        }
+
+        tbody td {
+            font-size: clamp(#{px-to-rem(15)}, 1.4vw, #{px-to-rem(20)});
+            font-weight: 300;
+            letter-spacing: 0.04em;
+        }
+    }
+
+    &__note {
+        margin-top: #{px-to-rem(20)} !important;
+        font-size: #{px-to-rem(13)};
+        color: var(--arch-muted);
+    }
+}
