@@ -27,6 +27,12 @@
  *  5. The kill switch relaxes the DOMAIN rule only. It can be thrown over a holiday to
  *     stop a wrong refusal costing an order; it must not re-open invariant 1.
  *
+ * NOT COVERED HERE, and it cannot be: the order number plugin assigns the display
+ * number on the first save(), and until then get_order_number() returns a well
+ * formed WRONG value built from the row id. apply_address() saves before building
+ * the address for that reason. Proving it needs a real order, so it is checked on
+ * staging rather than pretended at here.
+ *
  * MB_OPTION_OFF=1 runs every case with millboard_sample_block_own_domain at 0. The
  * colleague cases flip to allowed by design; the own-address cases must NOT.
  */
