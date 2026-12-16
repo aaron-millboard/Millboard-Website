@@ -1,0 +1,89 @@
+{
+    "key": "group_architect_stats_block",
+    "title": "Block - Architect Stats",
+    "fields": [
+        {
+            "key": "field_architect_stats_eyebrow",
+            "name": "eyebrow",
+            "label": "Eyebrow",
+            "type": "text"
+        },
+        {
+            "key": "field_architect_stats_background_image",
+            "name": "background_image",
+            "label": "Background texture",
+            "type": "image",
+            "return_format": "array",
+            "preview_size": "medium",
+            "library": "all",
+            "instructions": "Optional. Sits under a dark green tint."
+        },
+        {
+            "key": "field_architect_stats_stats",
+            "name": "stats",
+            "label": "Figures",
+            "type": "repeater",
+            "layout": "block",
+            "button_label": "Add figure",
+            "sub_fields": [
+                {
+                    "key": "field_architect_stats_stats_value",
+                    "name": "value",
+                    "label": "Figure",
+                    "type": "number",
+                    "min": 0,
+                    "required": 1,
+                    "instructions": "Whole number, no commas. Must be signed off before it goes live."
+                },
+                {
+                    "key": "field_architect_stats_stats_suffix",
+                    "name": "suffix",
+                    "label": "Suffix",
+                    "type": "text",
+                    "instructions": "e.g. YR or +"
+                },
+                {
+                    "key": "field_architect_stats_stats_label",
+                    "name": "label",
+                    "label": "Label",
+                    "type": "text"
+                },
+                {
+                    "key": "field_architect_stats_stats_description",
+                    "name": "description",
+                    "label": "Description",
+                    "type": "textarea",
+                    "rows": 3,
+                    "new_lines": ""
+                },
+                {
+                    "key": "field_architect_stats_stats_link",
+                    "name": "link",
+                    "label": "Link",
+                    "type": "link",
+                    "return_format": "array"
+                }
+            ],
+            "min": 1,
+            "max": 4
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "block",
+                "operator": "==",
+                "value": "acf/architect-stats"
+            }
+        ]
+    ],
+    "menu_order": 0,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "active": true,
+    "show_in_rest": 0,
+    "granola_save_location": 0,
+    "modified": 1797465600
+}

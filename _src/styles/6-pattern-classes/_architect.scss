@@ -1,0 +1,169 @@
+// ---------------------------------------------------
+// Architect blocks
+// ---------------------------------------------------
+// Type, spacing and buttons shared by the acf/architect-* blocks and
+// newsletter-signup, so the commercial architects page reads as one piece.
+// Motion comes from the homepage's own .mbh-reveal classes, not from here.
+
+.arch {
+    --block--margin-top: 0;
+    --block--margin-bottom: 0;
+    --link--color: currentColor;
+    --link--color--hover: currentColor;
+    --link--text-decoration: none;
+    --link--text-decoration--hover: none;
+    --arch-pad-y: clamp(#{px-to-rem(64)}, 8vw, #{px-to-rem(112)});
+    --arch-muted: #{rgba(#2f292e, 0.72)};
+
+    color: var(--color--foreground);
+    font-weight: 300;
+
+    &--dark {
+        --arch-muted: #e9e2da;
+
+        color: var(--color--springwood);
+    }
+
+}
+
+// Zero specificity, so any class in these blocks can set its own margin.
+:where(.arch) p {
+    margin: 0;
+}
+
+.arch__wrap {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--mbh-container);
+    margin-inline: auto;
+    padding-inline: var(--mbh-section-x);
+}
+
+.arch-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: #{px-to-rem(16)};
+    margin: 0 0 #{px-to-rem(24)};
+    font-size: #{px-to-rem(12)};
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+
+    &::before {
+        content: '';
+        flex: 0 0 #{px-to-rem(48)};
+        height: 2px;
+        background-color: var(--color--olivegreen);
+    }
+
+    .arch--dark &::before {
+        background-color: var(--color--apple);
+    }
+}
+
+.arch-heading {
+    margin: 0;
+    // The design system's section heading: 40px, tracked wide.
+    font-size: clamp(#{px-to-rem(26)}, 2.8vw, #{px-to-rem(40)});
+    font-weight: 300;
+    line-height: 1.15;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: inherit;
+    overflow-wrap: break-word;
+}
+
+.arch-text {
+    font-size: clamp(#{px-to-rem(16)}, 1.2vw, #{px-to-rem(17)});
+    line-height: 1.75;
+}
+
+.arch-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: #{px-to-rem(12)};
+    min-height: #{px-to-rem(48)};
+    padding: 0 #{px-to-rem(28)};
+    font-family: inherit;
+    font-size: #{px-to-rem(12)};
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: inherit;
+    background-color: transparent;
+    border: 1px solid currentColor;
+    border-radius: 0;
+    cursor: pointer;
+    transition:
+        background-color var(--mbh-dur-ui) var(--mbh-ease),
+        border-color var(--mbh-dur-ui) var(--mbh-ease),
+        color var(--mbh-dur-ui) var(--mbh-ease);
+
+    &:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+    }
+
+    &--dark {
+        color: var(--color--springwood);
+        background-color: var(--color--foreground);
+        border-color: var(--color--foreground);
+
+        &:hover,
+        &:focus-visible {
+            color: var(--color--foreground);
+            background-color: transparent;
+        }
+    }
+
+    &--light {
+        color: var(--color--foreground);
+        background-color: var(--color--springwood);
+        border-color: var(--color--springwood);
+
+        &:hover,
+        &:focus-visible {
+            color: var(--color--springwood);
+            background-color: transparent;
+        }
+    }
+
+    &--outline-light {
+        color: var(--color--springwood);
+        border-color: #{rgba(#f8f4f0, 0.7)};
+
+        &:hover,
+        &:focus-visible {
+            color: var(--color--foreground);
+            background-color: var(--color--springwood);
+            border-color: var(--color--springwood);
+        }
+    }
+
+    &--ghost {
+        padding-inline: #{px-to-rem(8)};
+        border-color: transparent;
+
+        &:hover {
+            text-decoration: underline;
+            text-decoration-color: var(--color--apple);
+            text-underline-offset: 4px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+}
+
+// The theme sizes bare svgs to their container, which stretched these icons to
+// the full width of a tile. They keep the size they are drawn at.
+@each $size in 16, 18, 20, 28 {
+    .arch svg[width='#{$size}'] {
+        flex: 0 0 auto;
+        width: #{px-to-rem($size)};
+        height: #{px-to-rem($size)};
+    }
+}

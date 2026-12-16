@@ -1,0 +1,88 @@
+{
+    "key": "group_architect_hero_block",
+    "title": "Block - Architect Hero",
+    "fields": [
+        {
+            "key": "field_architect_hero_image",
+            "name": "image",
+            "label": "Image",
+            "type": "image",
+            "return_format": "array",
+            "preview_size": "medium",
+            "library": "all",
+            "instructions": "Landscape, at least 2400px wide. Shown at once, so the film never holds up the first paint.",
+            "required": 1
+        },
+        {
+            "key": "field_architect_hero_eyebrow",
+            "name": "eyebrow",
+            "label": "Eyebrow",
+            "type": "text"
+        },
+        {
+            "key": "field_architect_hero_heading",
+            "name": "heading",
+            "label": "Heading",
+            "type": "textarea",
+            "rows": 2,
+            "new_lines": "",
+            "instructions": "The page h1. Set in caps by the stylesheet; type it in sentence case.",
+            "required": 1
+        },
+        {
+            "key": "field_architect_hero_strapline",
+            "name": "strapline",
+            "label": "Strapline",
+            "type": "text",
+            "instructions": "Separate phrases with a slash, e.g. Designed with purpose / Made in Britain."
+        },
+        {
+            "key": "field_architect_hero_primary_link",
+            "name": "primary_link",
+            "label": "Primary button",
+            "type": "link",
+            "return_format": "array"
+        },
+        {
+            "key": "field_architect_hero_secondary_link",
+            "name": "secondary_link",
+            "label": "Secondary button",
+            "type": "link",
+            "return_format": "array"
+        },
+        {
+            "key": "field_architect_hero_film_label",
+            "name": "film_label",
+            "label": "Film button label",
+            "type": "text",
+            "default_value": "Watch the film"
+        },
+        {
+            "key": "field_architect_hero_film",
+            "name": "film",
+            "label": "Film",
+            "type": "file",
+            "return_format": "array",
+            "mime_types": "mp4",
+            "instructions": "MP4. Plays in a lightbox when the film button is pressed. Leave empty to hide the button."
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "block",
+                "operator": "==",
+                "value": "acf/architect-hero"
+            }
+        ]
+    ],
+    "menu_order": 0,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "active": true,
+    "show_in_rest": 0,
+    "granola_save_location": 0,
+    "modified": 1797465600
+}

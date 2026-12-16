@@ -1,0 +1,70 @@
+// =============================================================================
+// Architect Stats
+// =============================================================================
+
+.architect-stats {
+    padding-block: var(--arch-pad-y);
+    background:
+        var(--architect-stats--texture, none) center / cover no-repeat,
+        var(--color--sustainabilitygreen);
+
+    .arch-eyebrow {
+        margin-bottom: clamp(#{px-to-rem(40)}, 4vw, #{px-to-rem(56)});
+    }
+
+    &__grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: clamp(#{px-to-rem(40)}, 4vw, #{px-to-rem(56)}) #{px-to-rem(48)};
+
+        @include mq('home-compact') {
+            grid-template-columns: repeat(var(--architect-stats--count-compact, 2), minmax(0, 1fr));
+        }
+
+        @include mq('home-wide') {
+            grid-template-columns: repeat(var(--architect-stats--count, 4), minmax(0, 1fr));
+        }
+    }
+
+    &__figure {
+        font-size: clamp(#{px-to-rem(56)}, 6vw, #{px-to-rem(92)});
+        font-weight: 300;
+        line-height: 1;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+    }
+
+    // tabular-nums and the width scripts/main.js holds stop the label beside
+    // the figure moving while it counts.
+    &__num {
+        display: inline-block;
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__suffix {
+        font-size: 0.4em;
+        letter-spacing: 0.1em;
+    }
+
+    &__label {
+        margin-top: #{px-to-rem(24)} !important;
+        padding-top: #{px-to-rem(12)};
+        font-size: #{px-to-rem(12)};
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        border-top: 1px solid #{rgba(#f8f4f0, 0.3)};
+    }
+
+    &__description {
+        margin-top: #{px-to-rem(8)} !important;
+        font-size: #{px-to-rem(14)};
+        line-height: 1.6;
+        color: var(--arch-muted);
+
+        a {
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+    }
+}

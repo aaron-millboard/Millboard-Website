@@ -1,0 +1,91 @@
+// =============================================================================
+// Architect Applications
+// =============================================================================
+
+.architect-applications {
+    padding-block: var(--arch-pad-y);
+
+    &__head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: #{px-to-rem(32)};
+        margin-bottom: clamp(#{px-to-rem(40)}, 5vw, #{px-to-rem(64)});
+    }
+
+    &__titles {
+        max-width: #{px-to-rem(620)};
+    }
+
+    &__intro {
+        max-width: #{px-to-rem(460)};
+    }
+
+    // Two across below the wide breakpoint, phones included: four photographs
+    // stacked one per row ran to four screens.
+    &__tiles {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: #{px-to-rem(16)};
+        margin: 0;
+        padding: 0;
+        list-style: none;
+
+        @include mq('home-compact') {
+            gap: #{px-to-rem(24)};
+        }
+
+        @include mq('home-wide') {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+    }
+
+    &__tile {
+        display: block;
+        color: inherit;
+        text-decoration: none;
+
+        &:hover,
+        &:focus-visible {
+            .architect-applications__image {
+                opacity: 0.88;
+            }
+
+            .architect-applications__label {
+                text-decoration: underline;
+                text-decoration-color: var(--color--olivegreen);
+                text-underline-offset: 4px;
+            }
+        }
+    }
+
+    &__image {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1 / 1;
+        object-fit: cover;
+        transition: opacity 400ms var(--mbh-ease);
+    }
+
+    &__label {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: #{px-to-rem(8)};
+        margin-top: #{px-to-rem(16)};
+        font-size: #{px-to-rem(12)};
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+
+        @include mq('home-compact') {
+            font-size: #{px-to-rem(13)};
+        }
+
+        svg {
+            flex: 0 0 auto;
+        }
+    }
+}

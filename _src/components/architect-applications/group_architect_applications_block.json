@@ -1,0 +1,83 @@
+{
+    "key": "group_architect_applications_block",
+    "title": "Block - Architect Applications",
+    "fields": [
+        {
+            "key": "field_architect_applications_eyebrow",
+            "name": "eyebrow",
+            "label": "Eyebrow",
+            "type": "text"
+        },
+        {
+            "key": "field_architect_applications_heading",
+            "name": "heading",
+            "label": "Heading",
+            "type": "textarea",
+            "rows": 2,
+            "new_lines": ""
+        },
+        {
+            "key": "field_architect_applications_intro",
+            "name": "intro",
+            "label": "Intro",
+            "type": "textarea",
+            "rows": 3,
+            "new_lines": ""
+        },
+        {
+            "key": "field_architect_applications_tiles",
+            "name": "tiles",
+            "label": "Tiles",
+            "type": "repeater",
+            "layout": "block",
+            "button_label": "Add tile",
+            "sub_fields": [
+                {
+                    "key": "field_architect_applications_tiles_image",
+                    "name": "image",
+                    "label": "Image",
+                    "type": "image",
+                    "return_format": "array",
+                    "preview_size": "medium",
+                    "library": "all",
+                    "required": 1
+                },
+                {
+                    "key": "field_architect_applications_tiles_label",
+                    "name": "label",
+                    "label": "Label",
+                    "type": "text",
+                    "required": 1
+                },
+                {
+                    "key": "field_architect_applications_tiles_link",
+                    "name": "link",
+                    "label": "Link",
+                    "type": "link",
+                    "return_format": "array",
+                    "required": 1
+                }
+            ],
+            "min": 1,
+            "max": 4
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "block",
+                "operator": "==",
+                "value": "acf/architect-applications"
+            }
+        ]
+    ],
+    "menu_order": 0,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "active": true,
+    "show_in_rest": 0,
+    "granola_save_location": 0,
+    "modified": 1797465600
+}

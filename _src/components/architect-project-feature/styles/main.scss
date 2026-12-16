@@ -1,0 +1,66 @@
+// =============================================================================
+// Architect Project Feature
+// =============================================================================
+
+.architect-project-feature {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: clamp(#{px-to-rem(520)}, 42vw, #{px-to-rem(640)});
+    overflow: hidden;
+    background-color: var(--color--foreground);
+
+    &__image {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 70% center;
+    }
+
+    &__scrim {
+        position: absolute;
+        inset: 0;
+        background:
+            linear-gradient(90deg, #{rgba(#2f292e, 0.6)}, #{rgba(#2f292e, 0)} 65%),
+            linear-gradient(#{rgba(#2f292e, 0)} 50%, #{rgba(#2f292e, 0.55)});
+        pointer-events: none;
+    }
+
+    &__content {
+        position: relative;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: #{px-to-rem(32)};
+        padding-block: #{px-to-rem(120)} clamp(#{px-to-rem(48)}, 5vw, #{px-to-rem(64)});
+    }
+
+    &__heading {
+        max-width: #{px-to-rem(820)};
+        font-size: clamp(#{px-to-rem(28)}, 3.6vw, #{px-to-rem(52)});
+    }
+
+    &__meta {
+        @include mq('home-compact') {
+            text-align: right;
+        }
+    }
+
+    &__label {
+        margin-bottom: #{px-to-rem(4)} !important;
+        font-size: #{px-to-rem(12)};
+        font-weight: 700;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+    }
+
+    &__name {
+        margin-bottom: #{px-to-rem(24)} !important;
+        font-size: #{px-to-rem(22)};
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+    }
+}

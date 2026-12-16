@@ -1,0 +1,121 @@
+{
+    "key": "group_architect_contact_block",
+    "title": "Block - Architect Contact",
+    "fields": [
+        {
+            "key": "field_architect_contact_image",
+            "name": "image",
+            "label": "Portrait banner",
+            "type": "image",
+            "return_format": "array",
+            "preview_size": "medium",
+            "library": "all",
+            "instructions": "Landscape, with the person to the right of centre."
+        },
+        {
+            "key": "field_architect_contact_eyebrow",
+            "name": "eyebrow",
+            "label": "Eyebrow",
+            "type": "text"
+        },
+        {
+            "key": "field_architect_contact_heading",
+            "name": "heading",
+            "label": "Heading",
+            "type": "textarea",
+            "rows": 2,
+            "new_lines": ""
+        },
+        {
+            "key": "field_architect_contact_name",
+            "name": "name",
+            "label": "Name",
+            "type": "text"
+        },
+        {
+            "key": "field_architect_contact_role",
+            "name": "role",
+            "label": "Role",
+            "type": "text"
+        },
+        {
+            "key": "field_architect_contact_intro",
+            "name": "intro",
+            "label": "Intro",
+            "type": "textarea",
+            "rows": 2,
+            "new_lines": ""
+        },
+        {
+            "key": "field_architect_contact_phone",
+            "name": "phone",
+            "label": "Phone",
+            "type": "text"
+        },
+        {
+            "key": "field_architect_contact_email",
+            "name": "email",
+            "label": "Email",
+            "type": "email"
+        },
+        {
+            "key": "field_architect_contact_linkedin",
+            "name": "linkedin",
+            "label": "LinkedIn profile",
+            "type": "url"
+        },
+        {
+            "key": "field_architect_contact_linkedin_label",
+            "name": "linkedin_label",
+            "label": "LinkedIn link text",
+            "type": "text",
+            "default_value": "Connect on LinkedIn"
+        },
+        {
+            "key": "field_architect_contact_address",
+            "name": "address",
+            "label": "Office address",
+            "type": "textarea",
+            "rows": 3,
+            "new_lines": "br"
+        },
+        {
+            "key": "field_architect_contact_form_heading",
+            "name": "form_heading",
+            "label": "Form heading",
+            "type": "text"
+        },
+        {
+            "key": "field_architect_contact_hubspot_form_id",
+            "name": "hubspot_form_id",
+            "label": "HubSpot form id",
+            "type": "text",
+            "instructions": "The form GUID from HubSpot (portal 26853518, EU region). Its fields, consent text and follow-up all live in HubSpot."
+        },
+        {
+            "key": "field_architect_contact_submit_label",
+            "name": "submit_label",
+            "label": "Button label",
+            "type": "text",
+            "instructions": "Optional. Replaces the button text set in HubSpot."
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "block",
+                "operator": "==",
+                "value": "acf/architect-contact"
+            }
+        ]
+    ],
+    "menu_order": 0,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "active": true,
+    "show_in_rest": 0,
+    "granola_save_location": 0,
+    "modified": 1797465600
+}

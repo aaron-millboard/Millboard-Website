@@ -1,0 +1,98 @@
+// =============================================================================
+// Architect Resources
+// =============================================================================
+
+.architect-resources {
+    padding-block: var(--arch-pad-y);
+    background-color: var(--color--mist);
+
+    &__intro {
+        max-width: #{px-to-rem(640)};
+        margin-top: #{px-to-rem(24)} !important;
+    }
+
+    &__links {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, #{px-to-rem(240)}), 1fr));
+        margin: clamp(#{px-to-rem(40)}, 4vw, #{px-to-rem(56)}) 0 0;
+        padding: 0;
+        list-style: none;
+        border-top: 1px solid #{rgba(#2f292e, 0.25)};
+    }
+
+    &__link {
+        display: flex;
+        justify-content: space-between;
+        gap: #{px-to-rem(16)};
+        height: 100%;
+        box-sizing: border-box;
+        padding: #{px-to-rem(28)} #{px-to-rem(24)} #{px-to-rem(28)} 0;
+        color: inherit;
+        text-decoration: none;
+        border-bottom: 1px solid #{rgba(#2f292e, 0.25)};
+        transition: background-color var(--mbh-dur-ui) var(--mbh-ease);
+
+        &:hover,
+        &:focus-visible {
+            background-color: #{rgba(#f8f4f0, 0.55)};
+        }
+
+        svg {
+            flex: 0 0 auto;
+        }
+    }
+
+    &__label {
+        display: block;
+        font-size: #{px-to-rem(13)};
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+    }
+
+    &__description {
+        display: block;
+        margin-top: #{px-to-rem(8)};
+        font-size: #{px-to-rem(14)};
+        color: var(--arch-muted);
+    }
+
+    &__samples {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: #{px-to-rem(24)} #{px-to-rem(48)};
+        margin-top: clamp(#{px-to-rem(40)}, 4vw, #{px-to-rem(56)});
+        padding: clamp(#{px-to-rem(28)}, 3vw, #{px-to-rem(40)});
+        background-color: var(--color--springwood);
+        // The hero's samples button jumps here; leave room for the sticky header.
+        scroll-margin-top: #{px-to-rem(120)};
+    }
+
+    &__samples-copy {
+        max-width: #{px-to-rem(640)};
+    }
+
+    &__samples-eyebrow {
+        margin-bottom: #{px-to-rem(12)} !important;
+        font-size: #{px-to-rem(12)};
+        font-weight: 700;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+    }
+
+    &__samples-heading {
+        margin-bottom: #{px-to-rem(8)} !important;
+        font-size: clamp(#{px-to-rem(20)}, 2vw, #{px-to-rem(28)});
+        line-height: 1.2;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+    }
+
+    &__samples-body {
+        font-size: #{px-to-rem(15)};
+        line-height: 1.6;
+        color: var(--arch-muted);
+    }
+}

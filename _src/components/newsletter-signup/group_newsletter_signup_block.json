@@ -1,0 +1,70 @@
+{
+    "key": "group_newsletter_signup_block",
+    "title": "Block - Newsletter Sign-up",
+    "fields": [
+        {
+            "key": "field_newsletter_signup_image",
+            "name": "image",
+            "label": "Image",
+            "type": "image",
+            "return_format": "array",
+            "preview_size": "medium",
+            "library": "all"
+        },
+        {
+            "key": "field_newsletter_signup_eyebrow",
+            "name": "eyebrow",
+            "label": "Eyebrow",
+            "type": "text"
+        },
+        {
+            "key": "field_newsletter_signup_heading",
+            "name": "heading",
+            "label": "Heading",
+            "type": "text"
+        },
+        {
+            "key": "field_newsletter_signup_body",
+            "name": "body",
+            "label": "Text",
+            "type": "textarea",
+            "rows": 2,
+            "new_lines": ""
+        },
+        {
+            "key": "field_newsletter_signup_gravity_form_id",
+            "name": "gravity_form_id",
+            "label": "Gravity Form id",
+            "type": "number",
+            "instructions": "Leave empty to use the site's default newsletter form."
+        },
+        {
+            "key": "field_newsletter_signup_legal",
+            "name": "legal",
+            "label": "Privacy text",
+            "type": "wysiwyg",
+            "tabs": "all",
+            "toolbar": "basic",
+            "media_upload": 0,
+            "instructions": "Shown under the form."
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "block",
+                "operator": "==",
+                "value": "acf/newsletter-signup"
+            }
+        ]
+    ],
+    "menu_order": 0,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "active": true,
+    "show_in_rest": 0,
+    "granola_save_location": 0,
+    "modified": 1797465600
+}
