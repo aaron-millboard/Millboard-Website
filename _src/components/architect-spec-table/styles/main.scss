@@ -13,6 +13,12 @@
             grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
             gap: #{px-to-rem(80)};
         }
+
+        // Grid items default to min-width: auto, so the table's min-width
+        // widened the column past the screen instead of scrolling in its box.
+        > * {
+            min-width: 0;
+        }
     }
 
     &__intro {
@@ -75,7 +81,11 @@
         }
 
         tbody th {
+            width: 34%;
             color: var(--arch-muted);
+            // Wrap between words only; the theme breaks anywhere.
+            overflow-wrap: normal;
+            word-break: normal;
         }
 
         tbody td {
