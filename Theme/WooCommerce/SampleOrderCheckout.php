@@ -646,6 +646,23 @@ class SampleOrderCheckout
          * on this field, so an empty one means no contact and no lead at all,
          * and SAP still has to give DHL something. See synthetic_email().
          */
+        /*
+         * ⚠️ SAVE FIRST, OR THE ADDRESS CARRIES THE WRONG NUMBER.
+         *
+         * Alg WC Custom Order Numbers assigns the display number on the first
+         * save(). Before that get_order_number() does not fail -- it returns a
+         * perfectly well formed and WRONG value built from the row id. Measured
+         * on staging 16 Dec 2026: an order created at row 29259 reported itself
+         * as UK-29259 here and was UK-27293 by the time it was placed.
+         *
+         * That would be worse than useless. Anyone reading UK-29259 off a
+         * HubSpot contact would look it up and find a different real order, the
+         * exact confusion the row id and the display number have caused before.
+         * One extra write, on this path only, and the order is saved moments
+         * later regardless.
+         */
+        $order->save();
+
         $order->set_billing_email(self::synthetic_email($order));
     }
 
