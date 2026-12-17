@@ -87,6 +87,21 @@ namespace {
         return (string) $email;
     }
 
+    function wp_unslash($value)
+    {
+        return $value;
+    }
+
+    function sanitize_text_field($str): string
+    {
+        return trim((string) $str);
+    }
+
+    function sanitize_textarea_field($str): string
+    {
+        return trim((string) $str);
+    }
+
     /** Just enough of WooCommerce's order for the cases below. */
     class WC_Order
     {
@@ -286,6 +301,45 @@ check(
     $missing(['know_email' => 'No', 'customer_email' => MB_PARTNER]),
     []
 );
+
+/*
+ * THE ONE THAT MATTERED.
+ *
+ * posted() is a WHITELIST. Every other case here builds its array by hand and
+ * so never goes through it, which is exactly how a required field that posted()
+ * drops reached production: the form refused every submission with "Whether you
+ * know the customer's email address is required", whatever the user picked, and
+ * emptied the basket doing it.
+ *
+ * So round-trip a COMPLETE, VALID form through the real $_POST and assert that
+ * nothing is missing afterwards. No list of field names to keep in step: if
+ * posted() silently drops anything missing_required() insists on, this fails.
+ */
+$_POST = [
+    'follow_up'           => 'No',
+    'know_email'          => 'Yes',
+    'customer_email'      => 'pat.morgan@example.com',
+    'customer_first_name' => 'Pat',
+    'customer_last_name'  => 'Morgan',
+    'billing_address_1'   => '1 Example Street',
+    'billing_postcode'    => 'CV3 4GA',
+    'billing_phone'       => '02476 439943',
+];
+
+check(
+    'a complete form survives the real POST path',
+    SampleOrderCheckout::missing_required(SampleOrderCheckout::posted()),
+    []
+);
+
+// ... and the answer itself arrives, rather than defaulting to "No" by accident.
+check(
+    'the know_email answer survives posted()',
+    SampleOrderCheckout::posted()['know_email'] ?? '(DROPPED by posted())',
+    'Yes'
+);
+
+$_POST = [];
 
 echo "\n" . $checks . ' checks, ' . $failures . " failed\n";
 
