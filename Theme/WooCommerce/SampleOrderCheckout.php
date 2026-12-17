@@ -913,6 +913,16 @@ class SampleOrderCheckout
             self::REUSED,
             [
                 'customer_first_name', 'customer_last_name', 'customer_email', 'billing_company',
+                /*
+                 * ⚠️ A FIELD NOT IN THIS LIST IS SILENTLY DROPPED. posted() is
+                 * a whitelist, so rendering a field and requiring it is not
+                 * enough -- without this line know_email never reaches
+                 * missing_required(), which then refuses EVERY submission with
+                 * "Whether you know the customer's email address is required",
+                 * whatever the user picks. That is exactly what shipped on
+                 * 16 Dec 2026 and broke sample ordering on production.
+                 */
+                self::KNOW_EMAIL_FIELD,
                 self::MARKETING_OPT_OUT,
                 'billing_address_1', 'billing_address_2', 'billing_city',
                 'billing_state', 'billing_postcode', 'billing_country', 'billing_phone',
