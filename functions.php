@@ -52,6 +52,8 @@ if (file_exists($autoloader = __DIR__ . '/vendor/autoload.php')) {
 \Theme\WordPress\AuthorBio::init();
 // Temporary: Christmas closure banner, silent from 5 Jan 2027. Remove after.
 \Theme\WordPress\ChristmasClosureNotice::init();
+// Temporary: homepage snow, silent from 5 Jan 2027. Remove after.
+\Theme\WordPress\HomepageSnow::init();
 \Theme\WordPress\FitText::init();
 \Theme\WordPress\Forms::init();
 \Theme\WordPress\Menus::init();
