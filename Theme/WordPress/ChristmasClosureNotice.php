@@ -52,8 +52,17 @@ class ChristmasClosureNotice
             return;
         }
 
-        echo '<div class="christmas-closure-notice" role="note" style="background:#625249;color:#f8f4f0;padding:10px 16px;text-align:center;font-size:14px;line-height:1.4;">'
+        $close = ['fr-fr' => 'Fermer', 'de-de' => 'Schließen'][RegionalPricing::current_locale()] ?? 'Close';
+
+        // Closing is remembered for the browser session only (sessionStorage),
+        // client-side because the page HTML is cached. The script after the
+        // banner removes it again on later pages before it paints.
+        echo '<div class="christmas-closure-notice" role="note" style="position:relative;background:#625249;color:#f8f4f0;padding:10px 48px 10px 16px;text-align:center;font-size:14px;line-height:1.4;">'
             . \esc_html($message)
-            . '</div>';
+            . '<button type="button" aria-label="' . \esc_attr($close) . '"'
+            . ' onclick="try{sessionStorage.setItem(\'mbXmasClosed\',\'1\')}catch(e){}this.parentNode.remove()"'
+            . ' style="position:absolute;top:0;right:0;width:44px;height:44px;min-width:0;padding:0;border:0;background:none;color:inherit;font-size:24px;line-height:1;cursor:pointer;">&times;</button>'
+            . '</div>'
+            . '<script>try{if(sessionStorage.getItem("mbXmasClosed"))document.currentScript.previousElementSibling.remove()}catch(e){}</script>';
     }
 }
